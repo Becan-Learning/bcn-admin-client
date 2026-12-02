@@ -105,6 +105,7 @@ async function SessionsData({
                   <TableHead>{t("columns.kind")}</TableHead>
                   <TableHead>{t("columns.state")}</TableHead>
                   <TableHead>{t("columns.time")}</TableHead>
+                  <TableHead>{t("columns.liveAnswers")}</TableHead>
                   <TableHead>{t("columns.endReason")}</TableHead>
                   <TableHead>{t("columns.trace")}</TableHead>
                 </TableRow>
@@ -130,8 +131,9 @@ async function SessionsData({
                       </TableCell>
                       <TableCell>{t(`states.${session.state}`)}</TableCell>
                       <TableCell className="whitespace-nowrap tabular-nums">
-                        {formatDuration(session.connectedSeconds)} / {formatDuration(session.grantedSeconds)}
+                        {formatDuration(session.countedSeconds)} / {formatDuration(session.grantedSeconds)}
                       </TableCell>
+                      <TableCell className="tabular-nums">{session.liveAnswersUsed}</TableCell>
                       <TableCell>
                         {session.endReason ? t(`endReasons.${session.endReason}`) : t("noEndReason")}
                       </TableCell>

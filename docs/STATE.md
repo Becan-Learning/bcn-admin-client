@@ -77,6 +77,7 @@ remains (#8, a task for a person).
 | admin | #14 | Enrollments, Plan and Usage, Sessions (Langfuse links via `LANGFUSE_PROJECT_URL`) |
 | admin | #15 | Actions: ban, Device sessions, Role, removal; sign-in follows `next` |
 | admin | #18 | Detail page layout: `max-w-5xl` so the Enrollments and Sessions tables fit, Arabic display text isolated with `<bdi>` instead of block `dir="auto"`, left-aligned action buttons |
+| admin | #35 | Session list shows counted seconds and Live answers used; states `open`, `grant_spent`, `superseded`, `closed`; end reasons `superseded`, `student`, `time_up`, `idle`, `no_heartbeat` (backend #64/#69); `connectedSeconds`, `firstJoinedAt`, `held`, `no_leave_event` are gone |
 
 ### Verified
 

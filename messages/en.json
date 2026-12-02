@@ -402,7 +402,8 @@
         "course": "Course and Chapter",
         "kind": "Kind",
         "state": "State",
-        "time": "Connected / granted",
+        "time": "Counted / granted",
+        "liveAnswers": "Live answers",
         "endReason": "End reason",
         "trace": "Trace"
       },
@@ -412,13 +413,17 @@
         "admin": "Admin"
       },
       "states": {
-        "held": "Held",
         "open": "Open",
-        "ended": "Ended"
+        "grant_spent": "Grant spent",
+        "superseded": "Replaced",
+        "closed": "Closed"
       },
       "endReasons": {
         "superseded": "Replaced by a newer Session",
-        "no_leave_event": "No leave event received"
+        "student": "Ended by the Student",
+        "time_up": "Time ran out",
+        "idle": "Student went idle",
+        "no_heartbeat": "Device stopped reporting"
       },
       "noEndReason": "None",
       "langfuse": "Langfuse",

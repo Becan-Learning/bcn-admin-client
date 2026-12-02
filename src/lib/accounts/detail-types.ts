@@ -35,9 +35,15 @@ export const allowanceSchema = z.object({
 });
 export type AccountAllowance = z.infer<typeof allowanceSchema>;
 
-export const SESSION_STATES = ["held", "open", "ended"] as const;
+export const SESSION_STATES = ["open", "grant_spent", "superseded", "closed"] as const;
 export const SESSION_KINDS = ["student", "admin"] as const;
-export const SESSION_END_REASONS = ["superseded", "no_leave_event"] as const;
+export const SESSION_END_REASONS = [
+  "superseded",
+  "student",
+  "time_up",
+  "idle",
+  "no_heartbeat",
+] as const;
 
 export const sessionSchema = z.object({
   id: z.string().min(1),
@@ -48,10 +54,10 @@ export const sessionSchema = z.object({
   grantedSeconds: count,
   sessionLimit: z.string(),
   issuedAt: z.string(),
-  firstJoinedAt: z.string().nullable(),
   endedAt: z.string().nullable(),
   endReason: z.enum(SESSION_END_REASONS).nullable(),
-  connectedSeconds: z.number().nonnegative(),
+  countedSeconds: count,
+  liveAnswersUsed: count,
   state: z.enum(SESSION_STATES),
 });
 export type AdminStudySession = z.infer<typeof sessionSchema>;
