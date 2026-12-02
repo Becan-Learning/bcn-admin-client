@@ -24,10 +24,12 @@ Status: agreed 2026-10-25. Mirrored in both repos: backend `docs/admin-insights-
   Students are included.
 - **Student Session:** a `study_session` row with `kind = 'student'` whose Account is a Student.
   Admin Sessions are excluded everywhere.
-- **Held Session:** a Student Session with `first_joined_at` set. Bucketed by `first_joined_at`.
-- **Study seconds:** seconds of presence, counted exactly as Usage counts them
-  (`sessionSecondsUsed` in `src/utils/study-session.ts`), attributed to the bucket of the Session's
-  `first_joined_at`.
+- **Held Session:** a Student Session with counted seconds above 0. Bucketed by `first_counted_at`, the
+  time of its first counted heartbeat (it was `first_joined_at` when Session time was LiveKit presence;
+  the response shape is unchanged).
+- **Study seconds:** the sum of the Sessions' counted seconds (`study_session.counted_seconds`, the seconds
+  the device reported and the backend accepted), exactly as Usage sums them, attributed to the bucket of
+  the Session's `first_counted_at`.
 - **Active Student:** a Student with at least one Held Session in the bucket (or in the range, for
   the total). Distinct per bucket.
 - **Signup:** a Student whose `user.created_at` falls in the bucket or range.
@@ -106,7 +108,7 @@ Status: agreed 2026-10-25. Mirrored in both repos: backend `docs/admin-insights-
 
 - Current Period and Usage are computed exactly as `GET /me/allowance` computes them
   (`currentPeriod` from the current Plan assignment's `starts_at`, Usage from Student Sessions
-  issued in that Period).
+  issued in that Period; a Session counts toward Sessions only once it has counted a second).
 - "Share used" is the larger of `usage.sessions / limits.sessions` and
   `usage.seconds / limits.seconds`, over the limits that are not null. Rounded down to a whole
   percent, capped at 100. A Student with no non-null limit goes in band `"0"` and never counts as
