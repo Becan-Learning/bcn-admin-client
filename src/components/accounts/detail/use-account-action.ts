@@ -14,10 +14,10 @@ export function useAccountAction() {
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  async function run<Failure extends { ok: false; errorKey: AuthErrorKey }>(
-    action: () => Promise<{ ok: true } | Failure>,
+  async function run<Result extends { ok: true } | { ok: false; errorKey: AuthErrorKey }>(
+    action: () => Promise<Result>,
     success: string,
-  ): Promise<{ ok: true } | Failure> {
+  ): Promise<Result> {
     setRunning(true);
     setErrorKey(null);
     setDone(null);

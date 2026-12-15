@@ -116,15 +116,21 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
   sign-in and two-factor forms follow `next` through `src/lib/auth/return-path.ts` (`safeReturnPath` accepts only a
   path on this app), and the two-factor redirect in `client.ts` carries it across the challenge.
 
-- **Enrollments, Plan and Usage, Sessions** (#6) are three independent sections, each with its own `<Suspense>`
-  and its own error alert, so one failing read never breaks the page. Their server reads are in
-  `src/lib/accounts/fetch-detail.ts` (`GET /api/v1/admin/accounts/:id/enrollments`, `/allowance`, `/sessions`,
-  and the public Catalog `GET /api/v1/courses` for the Course picker), with the forwarded cookie. Grant (`PUT`)
-  and End (`DELETE`) run in the browser through `enrollment-actions.ts`, then `router.refresh()`. Grant follows
-  the Student's Plan slot limit: 409 `ENROLLMENT_LIMIT_REACHED` is shown through `Errors`. Usage minutes round
-  like the student app (used up, limit down); the pure helpers are in `usage.ts`, `enrollment-picker.ts` and
-  `sessions-page.ts` (all tested). The Sessions page is server-paged (10 a page) in the `sessionsPage` search
-  param, which the page passes down to `SessionsSection`.
+- **Enrollments, Plan, Sessions** are three independent sections, each with its own `<Suspense>` and its own error
+  alert, so one failing read never breaks the page. Their server reads are in `src/lib/accounts/fetch-detail.ts`
+  (`GET /api/v1/admin/accounts/:id/enrollments`, `/allowance`, `/sessions`, and the public `GET /api/v1/courses` and
+  `GET /api/v1/plans` for the pickers), with the forwarded cookie. Grant (`PUT`) and End (`DELETE`) of an Enrollment
+  run in the browser through `enrollment-actions.ts`, then `router.refresh()`. No Plan limits Enrollments, Sessions or
+  time: only Live answers are capped. The pure helpers are `enrollment-picker.ts`, `plan-card.ts` and `sessions-page.ts`
+  (all tested). The Sessions page is server-paged (10 a page) in the `sessionsPage` search param.
+- **Plan card** (`plan-section.tsx`, `plan-card.tsx`, `plan-choice-form.tsx`, `grant-live-answers-form.tsx`). Shows the
+  Plan, Course, Term end (paid) or Period (Free) and Live answers as "used of cap + extra". An Admin holding the
+  `plan: ["manage"]` permission (`roleHasPermission`; the backend re-checks) also gets Activate (Free), Change and End
+  (paid) and Grant Extra Live answers (not for an unlimited Account), each behind a `ConfirmDialog` that names the
+  student. The calls (`plan-actions.ts`: `POST /admin/accounts/:id/plan/{activate,change,end}` and
+  `/live-answer-grants`) answer with the Allowance after the action, which the card shows at once while
+  `router.refresh()` updates the Enrollments. Without the permission the card is read-only. Backend refusals
+  (`PLAN_NOT_AVAILABLE`, `COURSE_REQUIRED`, ...) go through `Errors.<CODE>`.
 - **`LANGFUSE_PROJECT_URL`** (server-only, optional, see `.env.example`): the Langfuse project URL, for example
   `https://cloud.langfuse.com/project/<id>`. Each Session links to `${LANGFUSE_PROJECT_URL}/sessions/<room>`
   (`langfuseSessionUrl`, the room is `ss_<study_session.id>`; Langfuse groups an agent Session's traces by room
@@ -135,7 +141,8 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
 `src/lib/auth/access-control.ts` is a **verbatim copy** of the backend's `src/lib/access-control.ts`
 (`Becan-Learning/bcn-backend-main`, branch `dev`). Change both together or not at all. Do not reformat
 or edit the copy; `tests/access-control-contract.test.ts` snapshots its statements and Role names and
-fails when the two sides drift.
+fails when the two sides drift. The copy only compiles against a `better-auth` whose `user` statements match the
+backend's (`set-phone` needs 1.7.30 or later): keep the version in step with the backend's.
 
 ## Branches
 

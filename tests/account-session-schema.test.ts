@@ -11,8 +11,6 @@ const session = {
   course: { id: "c1", code: "PHY101", name: { ar: "فيزياء", en: "Physics" } },
   chapterNumber: 2,
   kind: "student",
-  grantedSeconds: 1800,
-  sessionLimit: "session",
   issuedAt: "2026-12-01T10:00:00.000Z",
   endedAt: "2026-12-01T10:20:00.000Z",
   endReason: "no_heartbeat",
@@ -28,6 +26,7 @@ describe("sessionsResponseSchema", () => {
     expect(parsed.sessions[0]).toMatchObject({ countedSeconds: 1140, liveAnswersUsed: 3, room: "ss_s1" });
     expect(parsed.sessions[0]).not.toHaveProperty("connectedSeconds");
     expect(parsed.sessions[0]).not.toHaveProperty("firstJoinedAt");
+    expect(parsed.sessions[0]).not.toHaveProperty("grantedSeconds");
   });
 
   it("accepts every state and end reason the backend sends", () => {

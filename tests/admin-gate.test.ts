@@ -47,6 +47,12 @@ describe("roleHasPermission", () => {
     expect(roleHasPermission("user", { user: ["list"] })).toBe(false);
   });
 
+  it("gives Plan actions to the Admin Role only", () => {
+    expect(roleHasPermission("admin", { plan: ["manage"] })).toBe(true);
+    expect(roleHasPermission("user", { plan: ["manage"] })).toBe(false);
+    expect(roleHasPermission(null, { plan: ["manage"] })).toBe(false);
+  });
+
   it("denies the actions the Admin Role leaves out", () => {
     expect(roleHasPermission("admin", { user: ["impersonate"] })).toBe(false);
     expect(roleHasPermission("admin", { user: ["set-password"] })).toBe(false);

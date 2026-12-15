@@ -8,10 +8,12 @@ import {
   allowanceSchema,
   catalogResponseSchema,
   enrollmentsResponseSchema,
+  plansResponseSchema,
   sessionsResponseSchema,
   type AccountAllowance,
   type AdminEnrollment,
   type CatalogCourse,
+  type ListedPlan,
   type SessionsResponse,
 } from "./detail-types";
 import { backendErrorKey } from "./errors";
@@ -88,4 +90,11 @@ export function fetchAccountSessions(
 // The public Catalog, for the Course picker. No cookie.
 export function fetchCatalogCourses(): Promise<DetailResult<CatalogCourse[]>> {
   return read("/api/v1/courses", catalogResponseSchema, null);
+}
+
+// The Plans on sale, for the Plan picker. No cookie. Free is left out: it is never activated.
+export async function fetchPaidPlans(): Promise<DetailResult<ListedPlan[]>> {
+  const result = await read("/api/v1/plans", plansResponseSchema, null);
+  if (!result.ok) return result;
+  return { ok: true, data: result.data.plans.filter((plan) => plan.scope !== "free-chapter") };
 }

@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDateTimeUtc } from "@/lib/accounts/format";
+import { formatDateTimeUtc, formatDuration } from "@/lib/accounts/format";
 import { fetchAccountSessions } from "@/lib/accounts/fetch-detail";
 import type { AccountProfile } from "@/lib/accounts/fetch-account";
 import type { RawSearchParams } from "@/lib/accounts/query-state";
@@ -26,7 +26,6 @@ import {
   SESSIONS_PAGE_SIZE,
   sessionsPageHref,
 } from "@/lib/accounts/sessions-page";
-import { formatDuration } from "@/lib/accounts/usage";
 import { CourseName } from "./course-name";
 import { SectionError, SectionSkeleton } from "./section-states";
 
@@ -131,7 +130,7 @@ async function SessionsData({
                       </TableCell>
                       <TableCell>{t(`states.${session.state}`)}</TableCell>
                       <TableCell className="whitespace-nowrap tabular-nums">
-                        {formatDuration(session.countedSeconds)} / {formatDuration(session.grantedSeconds)}
+                        {formatDuration(session.countedSeconds)}
                       </TableCell>
                       <TableCell className="tabular-nums">{session.liveAnswersUsed}</TableCell>
                       <TableCell>
