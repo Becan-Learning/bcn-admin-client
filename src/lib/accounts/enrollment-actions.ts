@@ -34,8 +34,8 @@ async function enrollmentRoute(
   };
 }
 
-// 201 when created, 200 when the Account already held the Course. Both are success.
-// 409 ENROLLMENT_LIMIT_REACHED when the Plan's slots are full, 404 COURSE_NOT_FOUND.
+// 201 when created, 200 when the Account already held the Course. Both are success. No Plan limits
+// Enrollments, so the only refusal is 404 COURSE_NOT_FOUND.
 export const grantEnrollment = (accountId: string, courseId: string) =>
   enrollmentRoute(accountId, courseId, "PUT");
 

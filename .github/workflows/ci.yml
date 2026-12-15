@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, stage, main]
+
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    env:
+      # next.config.ts throws without it in production commands (typegen, build). A placeholder:
+      # nothing here needs a running backend.
+      BACKEND_URL: http://localhost:3000
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Reads the pnpm version from package.json's packageManager.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+
+      # A clean checkout has no .next/types, which tsconfig.json includes.
+      - run: pnpm exec next typegen
+
+      - run: pnpm type-check
+
+      - run: pnpm test
+
+      - run: pnpm build

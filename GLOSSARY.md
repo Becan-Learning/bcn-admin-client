@@ -49,7 +49,7 @@ Days use the Asia/Riyadh time zone. Admin Accounts and Admin Sessions are never 
 _Avoid_: analytics, reports, metrics
 
 **Held Session**:
-A Student's Session that the Student joined (it has a first join). Insights count Held Sessions, not Sessions issued.
+A Student's Session with counted seconds above 0. Insights count Held Sessions, not Sessions issued.
 _Avoid_: attended session, started session
 
 **Active Student**:

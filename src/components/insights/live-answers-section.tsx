@@ -12,12 +12,12 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { bandKey, bandLabel, formatCount, planChartRows } from "@/lib/insights/format";
-import { ALLOWANCE_BANDS, type PlanRow } from "@/lib/insights/types";
+import { atCapShare, bandKey, bandLabel, formatCount, planChartRows } from "@/lib/insights/format";
+import { CAP_BANDS, type PlanRow } from "@/lib/insights/types";
 import { LocalizedName } from "./localized-name";
 
 // A light-to-dark ramp of the theme's `--chart-3`, then the destructive color for Students at their
-// limit. Mixed with transparency, so it reads on a light and a dark card alike. The 0% band starts at
+// cap. Mixed with transparency, so it reads on a light and a dark card alike. The 0% band starts at
 // 30% so it stays visible on a dark card.
 const BAND_COLORS = [
   "color-mix(in oklab, var(--chart-3) 30%, transparent)",
@@ -29,12 +29,13 @@ const BAND_COLORS = [
 ] as const;
 
 const CONFIG: ChartConfig = Object.fromEntries(
-  ALLOWANCE_BANDS.map((band, index) => [bandKey(index), { label: bandLabel(band), color: BAND_COLORS[index] }]),
+  CAP_BANDS.map((band, index) => [bandKey(index), { label: bandLabel(band), color: BAND_COLORS[index] }]),
 );
 
-// The current Period of each Student, per Plan. It ignores the selected range, and says so.
-export function AllowanceSection({ plans }: { plans: PlanRow[] }) {
-  const t = useTranslations("Insights.allowance");
+// How much of their Live answer cap Students use, per Plan: Free counts the current Period, a paid Plan the whole
+// term. It ignores the selected range, and says so.
+export function LiveAnswersSection({ plans }: { plans: PlanRow[] }) {
+  const t = useTranslations("Insights.liveAnswers");
   const rows = planChartRows(plans);
 
   return (
@@ -52,8 +53,10 @@ export function AllowanceSection({ plans }: { plans: PlanRow[] }) {
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("plan")}</TableHead>
+                  <TableHead className="text-end">{t("cap")}</TableHead>
                   <TableHead className="text-end">{t("students")}</TableHead>
-                  <TableHead className="text-end">{t("atLimit")}</TableHead>
+                  <TableHead className="text-end">{t("atCap")}</TableHead>
+                  <TableHead className="text-end">{t("atCapShare")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -62,8 +65,16 @@ export function AllowanceSection({ plans }: { plans: PlanRow[] }) {
                     <TableCell className="whitespace-normal">
                       <LocalizedName name={plan.name} />
                     </TableCell>
+                    <TableCell className="text-end tabular-nums">
+                      {plan.cap === null
+                        ? t("unlimited")
+                        : t(plan.resetsEachPeriod ? "capPerPeriod" : "capPerTerm", { cap: formatCount(plan.cap) })}
+                    </TableCell>
                     <TableCell className="text-end tabular-nums">{formatCount(plan.students)}</TableCell>
-                    <TableCell className="text-end tabular-nums">{formatCount(plan.atLimit)}</TableCell>
+                    <TableCell className="text-end tabular-nums">{formatCount(plan.atCap)}</TableCell>
+                    <TableCell className="text-end tabular-nums">
+                      {atCapShare(plan) === null ? t("noShare") : `${atCapShare(plan)}%`}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -88,7 +99,7 @@ export function AllowanceSection({ plans }: { plans: PlanRow[] }) {
                   />
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <ChartLegend content={<ChartLegendContent />} />
-                  {ALLOWANCE_BANDS.map((band, index) => (
+                  {CAP_BANDS.map((band, index) => (
                     <Bar key={band} dataKey={bandKey(index)} stackId="bands" fill={`var(--color-${bandKey(index)})`} />
                   ))}
                 </BarChart>

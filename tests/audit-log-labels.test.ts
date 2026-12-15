@@ -10,6 +10,7 @@ describe("action labels", () => {
     expect(actionMessageKey("account.revoke-sessions")).toBe("account_revoke_sessions");
     expect(actionMessageKey("enrollment.grant")).toBe("enrollment_grant");
     expect(actionMessageKey("enrollment.end")).toBe("enrollment_end");
+    expect(actionMessageKey("plan.grant-live-answers")).toBe("plan_grant_live_answers");
   });
 
   it("has an English label for every action the backend writes", () => {
@@ -23,6 +24,12 @@ describe("action labels", () => {
   it("has a message for every label key and no stray ones", () => {
     const expected = AUDIT_ACTIONS.map(actionMessageKey).sort();
     expect(Object.keys(messages.AuditLog.actions).sort()).toEqual(expected);
+  });
+
+  it("knows the four Plan actions", () => {
+    for (const action of ["plan.activate", "plan.change", "plan.end", "plan.grant-live-answers"]) {
+      expect(isAuditAction(action), action).toBe(true);
+    }
   });
 
   it("returns null for an action it has no label for, so the raw name is shown", () => {
@@ -42,6 +49,9 @@ describe("field and target type labels", () => {
   it("labels the fields the backend records", () => {
     expect(fieldLabelKey("banReason")).toBe("banReason");
     expect(fieldLabelKey("sessionCount")).toBe("sessionCount");
+    for (const field of ["planId", "courseId", "termEndsOn", "amount", "enrollmentAdded"]) {
+      expect(fieldLabelKey(field), field).toBe(field);
+    }
     expect(fieldLabelKey("passwordHash")).toBeNull();
     expect(fieldLabelKey("constructor")).toBeNull();
   });

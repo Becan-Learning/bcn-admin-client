@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { InsightsResult } from "@/lib/insights/fetch";
 import { insightsHref, type InsightsRange } from "@/lib/insights/range";
 import type { Insights } from "@/lib/insights/types";
-import { AllowanceSection } from "./allowance-section";
+import { LiveAnswersSection } from "./live-answers-section";
 import { CoursesTable } from "./courses-table";
 import { InsightsCharts } from "./insights-charts";
 import { InsightsKpis } from "./insights-kpis";
@@ -63,7 +63,7 @@ function InsightsBody({ range, data }: { range: InsightsRange; data: Insights })
       </p>
       <CoursesTable courses={data.courses} />
       <InstitutionsTable institutions={data.institutions} />
-      <AllowanceSection plans={data.allowance.plans} />
+      <LiveAnswersSection plans={data.liveAnswersByPlan} />
     </div>
   );
 }

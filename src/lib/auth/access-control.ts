@@ -10,7 +10,9 @@ export const statements = {
   ...defaultStatements,
   course: ["create", "read", "update", "delete", "publish"],
   tutor: ["unlimited"],
-  audit: ["read"]
+  audit: ["read"],
+  // Staff activate, change and end an Account's paid Plan and grant it Extra Live answers.
+  plan: ["manage"]
 } as const;
 
 export const ac = createAccessControl(statements);
@@ -22,11 +24,12 @@ export const student = ac.newRole({});
 // never set passwords (they send a reset email instead), and Admins don't create Accounts in v1
 // (Students sign up themselves).
 export const admin = ac.newRole({
-  user: ["list", "set-role", "ban", "delete", "set-email", "get", "update"],
+  user: ["list", "set-role", "ban", "delete", "set-email", "set-phone", "get", "update"],
   session: ["list", "revoke", "delete"],
   course: ["create", "read", "update", "delete", "publish"],
   tutor: ["unlimited"],
-  audit: ["read"]
+  audit: ["read"],
+  plan: ["manage"]
 });
 
 // Keyed by the Role names stored on the user row. `user` is the Student Role's stored name.

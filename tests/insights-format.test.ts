@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  atCapShare,
   bandKey,
   bandLabel,
   chartSeries,
@@ -55,15 +56,15 @@ describe("chartSeries", () => {
 
 describe("planChartRows", () => {
   it("makes one row per Plan with a count for each band", () => {
-    const [row] = planChartRows(insightsSchema.parse(insightsFixture()).allowance.plans);
+    const [row] = planChartRows(insightsSchema.parse(insightsFixture()).liveAnswersByPlan);
     expect(row).toMatchObject({ id: "free", plan: "Free" });
     expect([0, 1, 2, 3, 4, 5].map((index) => row[bandKey(index)])).toEqual([210, 80, 40, 20, 13, 37]);
   });
 
   it("looks bands up by name and fills the ones that are missing with zero", () => {
-    const plan = insightsSchema.parse(insightsFixture()).allowance.plans[0];
+    const plan = insightsSchema.parse(insightsFixture()).liveAnswersByPlan[0];
     const [row] = planChartRows([
-      { ...plan, usage: [{ band: "100", students: 2 }, { band: "0", students: 5 }] },
+      { ...plan, bands: [{ band: "100", students: 2 }, { band: "0", students: 5 }] },
     ]);
     expect([0, 1, 2, 3, 4, 5].map((index) => row[bandKey(index)])).toEqual([5, 0, 0, 0, 0, 2]);
   });
@@ -74,5 +75,18 @@ describe("bandLabel", () => {
     expect(bandLabel("0")).toBe("0%");
     expect(bandLabel("1-25")).toBe("1-25%");
     expect(bandLabel("100")).toBe("100%");
+  });
+});
+
+describe("atCapShare", () => {
+  it("is the share of Students at the cap, in whole percent", () => {
+    expect(atCapShare({ students: 400, atCap: 37 })).toBe(9);
+    expect(atCapShare({ students: 60, atCap: 3 })).toBe(5);
+    expect(atCapShare({ students: 3, atCap: 3 })).toBe(100);
+    expect(atCapShare({ students: 120, atCap: 0 })).toBe(0);
+  });
+
+  it("has no share for a Plan without Students", () => {
+    expect(atCapShare({ students: 0, atCap: 0 })).toBeNull();
   });
 });

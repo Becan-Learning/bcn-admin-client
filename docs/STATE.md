@@ -2,12 +2,61 @@
 
 Entry point for anyone (person or agent) picking up admin work. The decisions are in
 [plans/admin-dashboard-v1.md](plans/admin-dashboard-v1.md) and the ADRs it names. Terms follow the backend
-`GLOSSARY.md`. Last updated 2026-10-25 (Insights home page in code).
+`GLOSSARY.md`. Last updated 2026-12-15 (archived tag).
 
 **Scope.** This dashboard does Account management and Insights. Milestone 1 is code complete on `dev`. Milestone 2
 ("Catalog and content") was dropped.
 
 **Next step.** Merge the backend Insights endpoint, then the deploy of Milestone 1 (#8, below).
+
+## Archived Institutions and Courses
+
+Built against the backend's archive flag (branch `feat/archive-catalog` in bcn-backend-main; **this PR merges after
+it**). An archived Institution or Course disappears from the student app but stays here, so Sessions, stats and
+Accounts at those universities remain readable.
+
+- **Contract.** Institution and Course objects in admin responses (Insights `institutions` and `courses`, the Account
+  list's `institution`, and the Institutions list) carry `archivedAt`: an ISO 8601 string or `null`. The zod schemas
+  accept it as optional (`archivedAtSchema` in `src/lib/archived.ts`; missing reads as `null`), so the client still
+  works against a backend that does not send it. The Insights contract doc (`backend-insights-contract.md`) is the
+  backend's verbatim copy and was not edited here.
+- **Institutions list.** `fetchInstitutions(incoming)` now calls the admin-only `GET /api/v1/admin/institutions` with the
+  forwarded cookie (same shape as the public list, archived ones included). It is no longer public, so the callers
+  (Accounts list, Account detail) pass the request headers.
+- **The tag.** `ArchivedBadge` (`src/components/archived-badge.tsx`, an outline `Badge`, text `Common.archived`) sits
+  next to the name in the Insights Institutions and Courses tables, the Accounts table's Institution column, the
+  Institution filter, and the Institution select of the Profile form. The text is English like the rest of the
+  interface (`messages/en.json`).
+- **Profile form.** `offeredInstitutions` (`profile-form.ts`, pure and tested) offers an archived Institution only when
+  it is the Account's current one, so it stays selected (with its Majors) but no archived Institution is a new choice;
+  the backend refuses a move to an archived one. The Accounts filter keeps offering archived Institutions, to read history.
+- Majors and Chapters have no archive flag. Not checked: a run against the real backend or a look in a browser.
+  Tested in `tests/archived.test.ts`.
+
+## Plan card (account page)
+
+Built against the backend's staff Plan actions (bcn-backend-main #99, #101 to #103; workspace ADR 0021, issue #39).
+
+- The Plan section is a card: Plan (English and Arabic names), the Course for Single course, the Term end of a paid Plan
+  (or the current Period on Free), and Live answers as "used of cap + extra" with a bar and, on Free, the reset date.
+  The old meters (Sessions, minutes, Course slots), the longest Session and the minimum start are gone with the limits.
+- **Permission.** `plan: ["manage"]` is new in `src/lib/auth/access-control.ts`, copied verbatim from the backend (also on
+  the `admin` role). `PlanSection` checks it with `roleHasPermission` for the viewer; without it the card is read-only and
+  says so. The copy also brought `set-phone`, so `better-auth` moved from 1.7.7 to 1.7.30 (the backend's version) for the
+  copy to compile.
+- **Actions**, each behind a `ConfirmDialog` naming the student: Activate (Account on Free: Single course with a Course, or
+  All courses, plus an optional note), Change (paid: the other Plan or a corrected Course; Live answers used carry over),
+  End (paid, back to Free) and Grant Extra Live answers (1 to 1000, optional note, not for an unlimited Account; on Free for
+  the current Period only, on a paid Plan until the Term end). The Plans come from the public `GET /api/v1/plans`
+  (Free left out), the Courses from the public Catalog. Each call answers with the Allowance, which the card draws at once.
+- **Refusals** show as readable messages through `Errors` (`PLAN_NOT_AVAILABLE`, `COURSE_REQUIRED`, `PLAN_UNCHANGED`, and
+  the rest of the list in `messages/en.json`); the validation error is `INVALID_REQUEST`.
+- The Audit log page labels `plan.activate`, `plan.change`, `plan.end` and `plan.grant-live-answers` and their fields, and
+  the Action filter lists them.
+- The Enrollments card no longer handles `ENROLLMENT_LIMIT_REACHED` (the backend never refuses a grant for a limit), and the
+  Session list shows counted time only.
+- Not checked: a run against the real backend or a look in a browser. Tested: the pure rules, the response schemas and the
+  calls with a mocked `fetch` (`tests/account-plan-card.test.ts`, `tests/account-plan-actions.test.ts`).
 
 ## Insights (home page `/`)
 
@@ -20,9 +69,16 @@ was built against fixtures shaped like the contract, never against the real endp
   hands the result to the client `InsightsView`. Picking a range is a navigation. Errors show through `Errors.<CODE>`
   with a retry; zero Students shows an empty state.
 - Sections, all in `src/components/insights/`: KPI cards, four shadcn charts (Recharts; `--chart-*` tokens), Courses
-  and Institutions tables whose rows open to Chapters and Majors, and Allowance by Plan (a table plus a stacked bar of
-  the usage bands). Allowance is the current Period and ignores the range; the UI says so. Pure transforms are in
+  and Institutions tables whose rows open to Chapters and Majors, and Live answers by Plan (see below). Pure transforms are in
   `format.ts`; tests use `tests/fixtures/insights.ts`.
+- **Live answers by Plan** (admin #40, backend #98, pricing spec workspace #86; replaces the minutes-based "Allowance by
+  Plan", whose `allowance` section the backend no longer sends). `liveAnswersByPlan` has one entry per Plan: scope, `cap`
+  (null = unlimited), `resetsEachPeriod`, `students`, `atCap` and the six `bands` of cap used. The section
+  (`live-answers-section.tsx`) is a table (cap, students, at the cap, share at the cap = `atCapShare`, the owner's first
+  pricing rule) and a stacked bar of the bands (the second: how heavily the cap is used). The caption says Free counts the
+  current Period and paid Plans the whole term, and that the range does not change it. The bands include Extra Live answers
+  in the cap; an unlimited Plan has no bands. No revenue or conversion figures. The contract copy is the backend's, verbatim.
+  Not checked: a run against the real backend or a look in a browser.
 - Added shadcn `chart` and `toggle-group` (and `toggle`). `chart.tsx` was changed to format tooltip numbers with
   `toLocaleString("en-US")`, so digits stay ASCII in any browser locale.
 - Not checked: a run against the real backend, and a visual check of the charts in a browser (a local mock backend
@@ -42,7 +98,7 @@ The simpler model that replaces it (backend ADR 0007, 2026-10-25):
 - Each Chapter has **one content folder on Bunny** (`courses/{course_id}/{chapter_id}/`), as before.
 
 What this app still reads from the Catalog: the public `GET /api/v1/courses`, only to fill the Course picker in
-the Enrollments card. The Institutions list for the Profile card is also public. The sidebar has Insights, Accounts, Audit
+the Enrollments card. The Institutions list for the Profile card and the filters is the admin `GET /api/v1/admin/institutions` (see "Archived Institutions and Courses"). The sidebar has Insights, Accounts, Audit
 log and My account. The Audit log shows an unknown target type as its raw value.
 
 The history is in git (`git log` for the reverted merges) and in the dropped "Catalog and content" section of
@@ -77,6 +133,7 @@ remains (#8, a task for a person).
 | admin | #14 | Enrollments, Plan and Usage, Sessions (Langfuse links via `LANGFUSE_PROJECT_URL`) |
 | admin | #15 | Actions: ban, Device sessions, Role, removal; sign-in follows `next` |
 | admin | #18 | Detail page layout: `max-w-5xl` so the Enrollments and Sessions tables fit, Arabic display text isolated with `<bdi>` instead of block `dir="auto"`, left-aligned action buttons |
+| admin | #35 | Session list shows counted seconds and Live answers used; states `open`, `grant_spent`, `superseded`, `closed`; end reasons `superseded`, `student`, `time_up`, `idle`, `no_heartbeat` (backend #64/#69); `connectedSeconds`, `firstJoinedAt`, `held`, `no_leave_event` are gone |
 
 ### Verified
 
@@ -112,7 +169,7 @@ remains (#8, a task for a person).
   Then check, on staging, that a password reset requested from the admin app links to the admin domain. Vercel's rewrite headers, and the handling of `x-forwarded-host` on Railway and Render, are unconfirmed. If they don't pass the host through, links fall back to the web origin, which is safe.
 - **Streamed redirects.** With Cache Components, the gate's redirect for a refused visitor is streamed (HTTP 200 plus a meta refresh), not a 307. No gated content renders. Unknown `/accounts/<id>` renders "not found" with 200.
 - **A Session already running is not ended by a ban.** Since backend #37 a banned or revoked Student cannot get a new
-  token, but a LiveKit room they are already in runs to its granted length (at most the Plan's longest Session). Ending
+  token, but a LiveKit room they are already in runs until it ends on its own. Ending
   it would need the backend to remove the participant through the LiveKit server API. Not built.
 - **Bare sign-in redirect.** `proxy.ts` redirects to `/sign-in` without `next`. Only "Sign in again" sets it.
 - **Impersonation.** Deferred, as decided. If it comes back, do it as a hand-off to the student app with Better Auth's one-time-token plugin.

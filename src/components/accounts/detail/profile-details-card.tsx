@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
+import { ArchivedBadge } from "@/components/archived-badge";
 import { FormError } from "@/components/auth/form-error";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -22,11 +23,13 @@ import {
   hasChanges,
   missingFields,
   normalizeProfile,
+  offeredInstitutions,
   type FieldErrors,
   type ProfileField,
   type ProfileValues,
 } from "@/lib/accounts/profile-form";
 import type { AuthErrorKey } from "@/lib/auth/errors";
+import { isArchived } from "@/lib/archived";
 import { useAccountAction } from "./use-account-action";
 
 // Edits name, phone, Institution and Major through Better Auth's `admin.updateUser`. Only the changed
@@ -48,9 +51,14 @@ export function ProfileDetailsCard({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<ProfileField>>({});
   const [requiredFields, setRequiredFields] = useState<ProfileField[]>([]);
 
+  // The Majors come from the full list: the current Institution may be archived and still selected.
   const majors = useMemo(
     () => institutions.find((institution) => institution.id === values.institutionId)?.majors ?? [],
     [institutions, values.institutionId],
+  );
+  const choices = useMemo(
+    () => offeredInstitutions(institutions, initial.institutionId),
+    [institutions, initial.institutionId],
   );
   const catalogLoaded = institutions.length > 0;
   const changes = diffProfile(initial, values);
@@ -155,9 +163,10 @@ export function ProfileDetailsCard({
                   <SelectValue placeholder={t("chooseInstitution")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {institutions.map((institution) => (
+                  {choices.map((institution) => (
                     <SelectItem key={institution.id} value={institution.id}>
                       {institution.name.en}
+                      <ArchivedBadge archived={isArchived(institution)} />
                     </SelectItem>
                   ))}
                 </SelectContent>

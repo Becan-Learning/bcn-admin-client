@@ -5,6 +5,7 @@
   },
   "Common": {
     "loading": "Loading",
+    "archived": "Archived",
     "somethingWentWrong": "Something went wrong",
     "tryAgain": "Try again",
     "continue": "Continue",
@@ -42,7 +43,7 @@
   "Pages": {
     "insights": {
       "title": "Insights",
-      "description": "How Students sign up, study and use their Allowance."
+      "description": "How Students sign up, study and use their Live answers."
     },
     "accounts": {
       "title": "Accounts",
@@ -132,14 +133,23 @@
     "PHONE_NUMBER_TAKEN": "Another Account already uses this phone number.",
     "INVALID_INSTITUTION": "Choose an Institution from the list.",
     "INVALID_MAJOR": "This Major does not belong to the chosen Institution.",
-    "ENROLLMENT_LIMIT_REACHED": "This Student's Plan has no free Course slots. End one of their Enrollments to free a slot. Changing the Plan is not available yet.",
     "COURSE_NOT_FOUND": "This Course no longer exists in the Catalog. Reload the page to refresh the list.",
     "ENROLLMENT_NOT_FOUND": "This Enrollment has already ended. Reload the page to see the current list.",
     "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "Another Account already uses this email.",
     "ADMIN_UPDATE_FIELD_NOT_ALLOWED": "That field cannot be changed from here.",
     "ACCOUNT_NOT_FOUND": "This Account no longer exists.",
     "EMAIL_ALREADY_VERIFIED": "This email is already verified.",
-    "ADMIN_SELF_TARGET": "You cannot do this to your own Account."
+    "ADMIN_SELF_TARGET": "You cannot do this to your own Account.",
+    "INVALID_REQUEST": "Check the values and try again.",
+    "PLAN_NOT_FOUND": "This Plan no longer exists. Reload the page to refresh the list.",
+    "PLAN_NOT_PAID": "The Free Plan cannot be activated. To return an Account to Free, end its paid Plan.",
+    "PLAN_NOT_AVAILABLE": "This Plan is not on sale: it is unlisted or past its Term end. Reload the page to refresh the list.",
+    "COURSE_REQUIRED": "Single course needs a Course. Choose one.",
+    "COURSE_NOT_ALLOWED": "This Plan takes no Course. Remove the Course and try again.",
+    "NOT_ON_PAID_PLAN": "This Account is not on a paid Plan. Reload the page to see its current Plan.",
+    "PLAN_UNCHANGED": "The Account is already on this Plan and Course.",
+    "ACCOUNT_UNLIMITED": "An unlimited Admin Account has no Live answer cap to raise.",
+    "LIVE_ANSWERS_UNLIMITED": "This Plan has no Live answer cap, so there is nothing to grant."
   },
   "AuditLog": {
     "filters": {
@@ -182,7 +192,11 @@
       "account_password_reset_sent": "Sent a password-reset email",
       "account_verification_email_sent": "Sent a verification email",
       "enrollment_grant": "Granted an Enrollment",
-      "enrollment_end": "Ended an Enrollment"
+      "enrollment_end": "Ended an Enrollment",
+      "plan_activate": "Activated a Plan",
+      "plan_change": "Changed a Plan",
+      "plan_end": "Ended a Plan",
+      "plan_grant_live_answers": "Granted Extra Live answers"
     },
     "fields": {
       "name": "Name",
@@ -198,7 +212,14 @@
       "sessionId": "Session id",
       "sessionCount": "Device sessions",
       "courseId": "Course id",
-      "enrollmentId": "Enrollment id"
+      "enrollmentId": "Enrollment id",
+      "planId": "Plan",
+      "assignmentId": "Plan assignment id",
+      "termEndsOn": "Term end",
+      "enrollmentAdded": "Enrollment added",
+      "grantId": "Grant id",
+      "amount": "Extra Live answers",
+      "periodStart": "Period start"
     },
     "noChanges": "No recorded changes",
     "empty": {
@@ -331,7 +352,7 @@
     },
     "enrollments": {
       "title": "Enrollments",
-      "description": "The Courses this Student holds and has held. Granting follows the Student's Plan slot limit.",
+      "description": "The Courses this Student holds and has held.",
       "loading": "Loading Enrollments",
       "loadFailed": "Could not load Enrollments",
       "emptyTitle": "No Enrollments",
@@ -356,7 +377,7 @@
       "ending": "Ending",
       "ended": "Enrollment ended.",
       "grantTitle": "Grant an Enrollment",
-      "grantDescription": "Enroll this Student in a Course. It counts against their Plan's Course slots.",
+      "grantDescription": "Enroll this Student in a Course.",
       "course": "Course",
       "chooseCourse": "Choose a Course",
       "noGrantable": "This Student already holds every Course in the Catalog.",
@@ -366,27 +387,89 @@
       "granting": "Granting",
       "granted": "Enrollment granted."
     },
-    "planUsage": {
-      "title": "Plan and Usage",
-      "description": "The same figures the Student sees in the student app.",
-      "loading": "Loading Plan and Usage",
-      "loadFailed": "Could not load Plan and Usage",
+    "plan": {
+      "title": "Plan",
+      "description": "The Account's Plan and its Live answers, as the Student sees them. Staff start and change a paid Plan here after a bank transfer.",
+      "loading": "Loading Plan",
+      "loadFailed": "Could not load the Plan",
       "plan": "Plan",
+      "course": "Course",
+      "termEnd": "Term end",
+      "noTermEnd": "No end date",
       "period": "Current Period",
       "periodRange": "{start} to {end}",
       "unlimitedAdmin": "Unlimited (Admin)",
-      "unlimitedAdminNote": "This Admin Account is not held to its Plan limits. The figures below are for reference.",
-      "unlimited": "Unlimited",
-      "sessions": "Sessions",
-      "minutes": "Minutes",
-      "slots": "Course slots",
-      "usedOf": "{used} of {limit}",
-      "usedOnly": "{used} used",
-      "meterLabel": "{name}: {used} of {limit}",
-      "longestSession": "Longest Session",
-      "minStart": "Minimum to start a Session",
-      "minutesValue": "{minutes} min",
-      "noLimit": "No limit"
+      "unlimitedAdminNote": "This Admin Account is not held to its Plan's Live answer cap. The figures below are for reference.",
+      "liveAnswers": "Live answers",
+      "liveUsedOf": "Used {used} of {cap}",
+      "liveUsedOfPlus": "Used {used} of {cap} + {granted} extra",
+      "liveUsedOnly": "Used {used} · No cap",
+      "meterLabel": "Live answers: {used} of {cap}",
+      "resetsOn": "The count starts again on {date}.",
+      "readOnly": "Your Account can view this Plan but cannot change it. Changing a Plan needs the Plan permission.",
+      "choice": {
+        "plan": "Plan",
+        "choosePlan": "Choose a Plan",
+        "until": "until {date}",
+        "course": "Course",
+        "chooseCourse": "Choose a Course",
+        "note": "Note",
+        "noteHelp": "Optional, for example the bank transfer reference. It is kept in the Audit log.",
+        "plansFailed": "The Plans on sale could not be loaded, so a Plan cannot be chosen now. Reload the page to try again.",
+        "noPlans": "No paid Plan is on sale right now.",
+        "catalogFailed": "The Catalog could not be loaded, so a Course cannot be chosen now. Reload the page to try again."
+      },
+      "activate": {
+        "title": "Activate a paid Plan",
+        "description": "Use this after the Student's bank transfer. The count of Live answers starts at 0.",
+        "action": "Activate Plan",
+        "dialogTitle": "Activate this Plan?",
+        "dialogDescription": "{student} will be put on {plan}, which runs until {termEnd}. Their count of Live answers starts at 0.",
+        "dialogDescriptionCourse": "{student} will be put on {plan} for {course}, which runs until {termEnd}. Their count of Live answers starts at 0 and the Course is added to their Enrollments.",
+        "confirm": "Activate Plan",
+        "pending": "Activating",
+        "done": "Plan activated."
+      },
+      "change": {
+        "title": "Change the Plan",
+        "description": "Move to the other paid Plan, or correct the Course. The Live answers used and any Extra Live answers carry over.",
+        "action": "Change Plan",
+        "dialogTitle": "Change this Plan?",
+        "dialogDescription": "{student} will move to {plan}, which runs until {termEnd}. Their Live answers used and Extra Live answers carry over.",
+        "dialogDescriptionCourse": "{student} will move to {plan} for {course}, which runs until {termEnd}. Their Live answers used and Extra Live answers carry over, and the Course is added to their Enrollments if they do not hold it.",
+        "confirm": "Change Plan",
+        "pending": "Changing",
+        "done": "Plan changed."
+      },
+      "end": {
+        "title": "End the Plan",
+        "description": "Return the Account to Free with a fresh Period. The count of Live answers and any Extra Live answers start over.",
+        "action": "End Plan",
+        "dialogTitle": "End this Plan?",
+        "dialogDescription": "{student} will leave {plan} and return to Free with a fresh Period. Their Live answers used and any Extra Live answers are cleared. Their Enrollments stay.",
+        "noteLabel": "Note",
+        "noteHelp": "Optional. It is kept in the Audit log.",
+        "confirm": "End Plan",
+        "pending": "Ending",
+        "done": "Plan ended."
+      },
+      "grant": {
+        "title": "Grant Extra Live answers",
+        "description": "Add Live answers to the Student's cap. They never lower the count used.",
+        "durationFree": "On Free they count for the current Period only.",
+        "durationPaid": "On a paid Plan they last until the Term end and carry over a change of Plan.",
+        "amount": "Number of Live answers",
+        "amountInvalid": "Enter a whole number from 1 to {max}.",
+        "note": "Note",
+        "noteHelp": "Optional. It is kept in the Audit log.",
+        "action": "Grant Live answers",
+        "dialogTitle": "Grant Extra Live answers?",
+        "dialogDescription": "{student} will get {amount} Extra Live answers. {duration}",
+        "confirm": "Grant",
+        "pending": "Granting",
+        "done": "Granted {amount} Extra Live answers.",
+        "unavailable": "Extra Live answers are not available for this Account: an unlimited Admin Account has no cap to raise."
+      }
     },
     "sessions": {
       "title": "Sessions",
@@ -402,7 +485,8 @@
         "course": "Course and Chapter",
         "kind": "Kind",
         "state": "State",
-        "time": "Connected / granted",
+        "time": "Counted time",
+        "liveAnswers": "Live answers",
         "endReason": "End reason",
         "trace": "Trace"
       },
@@ -412,13 +496,17 @@
         "admin": "Admin"
       },
       "states": {
-        "held": "Held",
         "open": "Open",
-        "ended": "Ended"
+        "grant_spent": "Grant spent",
+        "superseded": "Replaced",
+        "closed": "Closed"
       },
       "endReasons": {
         "superseded": "Replaced by a newer Session",
-        "no_leave_event": "No leave event received"
+        "student": "Ended by the Student",
+        "time_up": "Time ran out",
+        "idle": "Student went idle",
+        "no_heartbeat": "Device stopped reporting"
       },
       "noEndReason": "None",
       "langfuse": "Langfuse",
@@ -632,14 +720,20 @@
       "noMajors": "This Institution has no Majors.",
       "empty": "There are no Institutions."
     },
-    "allowance": {
-      "title": "Allowance by Plan",
-      "note": "This is the current Period of each Student. The selected range does not change it.",
+    "liveAnswers": {
+      "title": "Live answers by Plan",
+      "note": "Free counts the current Period of each Student; paid Plans count the whole term. The selected range does not change it.",
       "plan": "Plan",
+      "cap": "Cap",
+      "capPerPeriod": "{cap} a Period",
+      "capPerTerm": "{cap} a term",
+      "unlimited": "Unlimited",
       "students": "Students",
-      "atLimit": "At limit",
-      "bandsTitle": "Share of the limit used",
-      "bandsDescription": "Students by how much of their Plan's limit they have used in the current Period.",
+      "atCap": "At the cap",
+      "atCapShare": "Share at the cap",
+      "noShare": "–",
+      "bandsTitle": "Share of the cap used",
+      "bandsDescription": "Students by how much of their Live answer cap they have used. The cap includes any Extra Live answers they were granted. An unlimited Plan has no bands.",
       "empty": "There are no Plans."
     }
   }

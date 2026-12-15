@@ -54,11 +54,16 @@ export async function fetchAccounts(
   return { ok: true, data: parsed.data };
 }
 
-// The Institutions and their Majors for the filter selects. Public, so no cookie. A failure is not
-// fatal: the table still works, only the Institution and Major selects have no options.
-export async function fetchInstitutions(): Promise<Institution[]> {
+// The Institutions and their Majors for the filter and Profile selects, archived ones included
+// (`archivedAt`), so Accounts at an archived Institution stay readable. Admin-only, so the cookie is
+// forwarded. A failure is not fatal: the table still works, only the Institution and Major selects
+// have no options. Call it from a component inside <Suspense>: it reads request headers.
+export async function fetchInstitutions(incoming: Pick<Headers, "get">): Promise<Institution[]> {
   try {
-    const response = await fetch(`${backendUrl()}/api/v1/institutions`, { cache: "no-store" });
+    const response = await fetch(`${backendUrl()}/api/v1/admin/institutions`, {
+      headers: forwardedHeaders(incoming),
+      cache: "no-store",
+    });
     if (!response.ok) return [];
     const parsed = institutionsResponseSchema.safeParse(await response.json());
     return parsed.success ? parsed.data : [];
