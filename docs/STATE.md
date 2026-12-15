@@ -2,12 +2,38 @@
 
 Entry point for anyone (person or agent) picking up admin work. The decisions are in
 [plans/admin-dashboard-v1.md](plans/admin-dashboard-v1.md) and the ADRs it names. Terms follow the backend
-`GLOSSARY.md`. Last updated 2026-10-25 (Insights home page in code).
+`GLOSSARY.md`. Last updated 2026-12-15 (Plan card).
 
 **Scope.** This dashboard does Account management and Insights. Milestone 1 is code complete on `dev`. Milestone 2
 ("Catalog and content") was dropped.
 
 **Next step.** Merge the backend Insights endpoint, then the deploy of Milestone 1 (#8, below).
+
+## Plan card (account page)
+
+Built against the backend's staff Plan actions (bcn-backend-main #99, #101 to #103; workspace ADR 0021, issue #39).
+
+- The Plan section is a card: Plan (English and Arabic names), the Course for Single course, the Term end of a paid Plan
+  (or the current Period on Free), and Live answers as "used of cap + extra" with a bar and, on Free, the reset date.
+  The old meters (Sessions, minutes, Course slots), the longest Session and the minimum start are gone with the limits.
+- **Permission.** `plan: ["manage"]` is new in `src/lib/auth/access-control.ts`, copied verbatim from the backend (also on
+  the `admin` role). `PlanSection` checks it with `roleHasPermission` for the viewer; without it the card is read-only and
+  says so. The copy also brought `set-phone`, so `better-auth` moved from 1.7.7 to 1.7.30 (the backend's version) for the
+  copy to compile.
+- **Actions**, each behind a `ConfirmDialog` naming the student: Activate (Account on Free: Single course with a Course, or
+  All courses, plus an optional note), Change (paid: the other Plan or a corrected Course; Live answers used carry over),
+  End (paid, back to Free) and Grant Extra Live answers (1 to 1000, optional note, not for an unlimited Account; on Free for
+  the current Period only, on a paid Plan until the Term end). The Plans come from the public `GET /api/v1/plans`
+  (Free left out), the Courses from the public Catalog. Each call answers with the Allowance, which the card draws at once.
+- **Refusals** show as readable messages through `Errors` (`PLAN_NOT_AVAILABLE`, `COURSE_REQUIRED`, `PLAN_UNCHANGED`, and
+  the rest of the list in `messages/en.json`); the validation error is `INVALID_REQUEST`.
+- The Audit log page labels `plan.activate`, `plan.change`, `plan.end` and `plan.grant-live-answers` and their fields, and
+  the Action filter lists them.
+- The Enrollments card no longer handles `ENROLLMENT_LIMIT_REACHED` (the backend never refuses a grant for a limit), and the
+  Session list shows counted time only.
+- Not checked: a run against the real backend or a look in a browser. Tested: the pure rules, the response schemas and the
+  calls with a mocked `fetch` (`tests/account-plan-card.test.ts`, `tests/account-plan-actions.test.ts`).
+- Still on the old Allowance shape: the Insights "Allowance by Plan" section (#40).
 
 ## Insights (home page `/`)
 
@@ -113,7 +139,7 @@ remains (#8, a task for a person).
   Then check, on staging, that a password reset requested from the admin app links to the admin domain. Vercel's rewrite headers, and the handling of `x-forwarded-host` on Railway and Render, are unconfirmed. If they don't pass the host through, links fall back to the web origin, which is safe.
 - **Streamed redirects.** With Cache Components, the gate's redirect for a refused visitor is streamed (HTTP 200 plus a meta refresh), not a 307. No gated content renders. Unknown `/accounts/<id>` renders "not found" with 200.
 - **A Session already running is not ended by a ban.** Since backend #37 a banned or revoked Student cannot get a new
-  token, but a LiveKit room they are already in runs to its granted length (at most the Plan's longest Session). Ending
+  token, but a LiveKit room they are already in runs until it ends on its own. Ending
   it would need the backend to remove the participant through the LiveKit server API. Not built.
 - **Bare sign-in redirect.** `proxy.ts` redirects to `/sign-in` without `next`. Only "Sign in again" sets it.
 - **Impersonation.** Deferred, as decided. If it comes back, do it as a hand-off to the student app with Better Auth's one-time-token plugin.

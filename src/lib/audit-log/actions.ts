@@ -12,6 +12,10 @@ export const AUDIT_ACTIONS = [
   "account.verification-email-sent",
   "enrollment.grant",
   "enrollment.end",
+  "plan.activate",
+  "plan.change",
+  "plan.end",
+  "plan.grant-live-answers",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

@@ -17,6 +17,9 @@ describe("access-control contract with the backend", () => {
           "delete",
           "publish",
         ],
+        "plan": [
+          "manage",
+        ],
         "session": [
           "list",
           "revoke",
@@ -35,6 +38,7 @@ describe("access-control contract with the backend", () => {
           "delete",
           "set-password",
           "set-email",
+          "set-phone",
           "get",
           "update",
         ],
@@ -64,6 +68,9 @@ describe("access-control contract with the backend", () => {
           "delete",
           "publish",
         ],
+        "plan": [
+          "manage",
+        ],
         "session": [
           "list",
           "revoke",
@@ -78,6 +85,7 @@ describe("access-control contract with the backend", () => {
           "ban",
           "delete",
           "set-email",
+          "set-phone",
           "get",
           "update",
         ],

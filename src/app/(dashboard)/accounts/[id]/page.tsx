@@ -8,7 +8,7 @@ import { AlertCircleIcon, ArrowLeftIcon } from "lucide-react";
 import { AccountActionsSection } from "@/components/accounts/detail/actions-section";
 import { AccountHeader } from "@/components/accounts/detail/account-header";
 import { EnrollmentsSection } from "@/components/accounts/detail/enrollments-section";
-import { PlanUsageSection } from "@/components/accounts/detail/plan-usage-section";
+import { PlanSection } from "@/components/accounts/detail/plan-section";
 import { ProfileSection } from "@/components/accounts/detail/profile-section";
 import { SessionsSection } from "@/components/accounts/detail/sessions-section";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -48,8 +48,7 @@ export default async function Page({
 
 // Reads the cookie, so it sits inside <Suspense>. The header comes first, then one component per
 // section. Each section lives in its own file under components/accounts/detail/, so a later issue
-// only edits its own file: Actions (#5) and Enrollments, Plan and Usage and Sessions (#6) are empty
-// slots until then.
+// only edits its own file.
 async function Detail({
   params,
   searchParams,
@@ -89,7 +88,7 @@ async function Detail({
       <ProfileSection account={account} institutions={institutions} />
       <AccountActionsSection account={account} />
       <EnrollmentsSection account={account} />
-      <PlanUsageSection account={account} />
+      <PlanSection account={account} />
       <SessionsSection account={account} searchParams={searchParams} />
     </>
   );
