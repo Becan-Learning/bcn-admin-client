@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { archivedAtSchema } from "@/lib/archived";
 
 const localized = z.object({ ar: z.string(), en: z.string() });
 
@@ -15,7 +16,7 @@ export const accountSchema = z.object({
   banExpires: z.string().nullable(),
   twoFactorEnabled: z.boolean().nullable(),
   createdAt: z.string(),
-  institution: z.object({ id: z.string(), name: localized }),
+  institution: z.object({ id: z.string(), name: localized, archivedAt: archivedAtSchema }),
   major: z.object({ id: z.string(), name: localized }),
 });
 
@@ -29,11 +30,12 @@ export const accountsResponseSchema = z.object({
 export type AdminAccount = z.infer<typeof accountSchema>;
 export type AccountsResponse = z.infer<typeof accountsResponseSchema>;
 
-// GET /api/v1/institutions (public).
+// GET /api/v1/admin/institutions: the public list's shape, plus the archived Institutions.
 export const institutionsResponseSchema = z.array(
   z.object({
     id: z.string(),
     name: localized,
+    archivedAt: archivedAtSchema,
     majors: z.array(z.object({ id: z.string(), name: localized })),
   }),
 );

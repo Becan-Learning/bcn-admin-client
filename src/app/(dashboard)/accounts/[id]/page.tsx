@@ -64,7 +64,7 @@ async function Detail({
   ]);
   const [result, institutions] = await Promise.all([
     fetchAccountProfile(id, incoming),
-    fetchInstitutions(),
+    fetchInstitutions(incoming),
   ]);
 
   if (!result.ok && (result.errorKey === "USER_NOT_FOUND" || result.errorKey === "ACCOUNT_NOT_FOUND")) {

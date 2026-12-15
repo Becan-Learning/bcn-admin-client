@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCount } from "@/lib/insights/format";
+import { isArchived } from "@/lib/archived";
 import type { InstitutionRow } from "@/lib/insights/types";
 import { ExpandToggle } from "./expand-toggle";
 import { LocalizedName } from "./localized-name";
@@ -60,7 +61,7 @@ export function InstitutionsTable({ institutions }: { institutions: InstitutionR
                             // Keeps the names of rows without Majors aligned with the others.
                             <span aria-hidden className="size-8 shrink-0" />
                           )}
-                          <LocalizedName name={institution.name} />
+                          <LocalizedName name={institution.name} archived={isArchived(institution)} />
                         </div>
                       </TableCell>
                       <TableCell className="text-end tabular-nums">{formatCount(institution.students)}</TableCell>

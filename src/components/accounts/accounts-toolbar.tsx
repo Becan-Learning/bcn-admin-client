@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ArchivedBadge } from "@/components/archived-badge";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -16,6 +17,7 @@ import {
   type AccountsQueryState,
 } from "@/lib/accounts/query-state";
 import type { Institution } from "@/lib/accounts/types";
+import { isArchived } from "@/lib/archived";
 import { AccountsSearchBox } from "./accounts-search-box";
 
 // Radix Select cannot hold an empty string, so "no filter" is this value.
@@ -77,6 +79,7 @@ export function AccountsToolbar({
           {institutions.map((institution) => (
             <SelectItem key={institution.id} value={institution.id}>
               {institution.name.en}
+              <ArchivedBadge archived={isArchived(institution)} />
             </SelectItem>
           ))}
         </SelectContent>

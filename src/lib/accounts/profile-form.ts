@@ -1,6 +1,8 @@
 // The Account detail Profile form, as pure functions: what to send, and which field a backend error
 // belongs to. The components only hold state and call the backend.
+import type { Institution } from "@/lib/accounts/types";
 import type { AuthErrorKey } from "@/lib/auth/errors";
+import { isArchived } from "@/lib/archived";
 
 export type ProfileValues = {
   name: string;
@@ -51,6 +53,18 @@ export function diffProfile(initial: ProfileValues, current: ProfileValues): Pro
     changes.majorId = next.majorId;
   }
   return changes;
+}
+
+// The Institutions an Admin can pick in the Profile form. An archived Institution is kept only when
+// it is the Account's current one (with its Majors), so it can stay selected, or be selected again
+// after a change of mind; the backend refuses a move to an archived Institution.
+export function offeredInstitutions(
+  institutions: readonly Institution[],
+  currentInstitutionId: string,
+): Institution[] {
+  return institutions.filter(
+    (institution) => !isArchived(institution) || institution.id === currentInstitutionId,
+  );
 }
 
 export function hasChanges(changes: ProfileChanges): boolean {

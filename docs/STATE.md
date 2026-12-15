@@ -2,12 +2,36 @@
 
 Entry point for anyone (person or agent) picking up admin work. The decisions are in
 [plans/admin-dashboard-v1.md](plans/admin-dashboard-v1.md) and the ADRs it names. Terms follow the backend
-`GLOSSARY.md`. Last updated 2026-12-15 (Plan card).
+`GLOSSARY.md`. Last updated 2026-12-15 (archived tag).
 
 **Scope.** This dashboard does Account management and Insights. Milestone 1 is code complete on `dev`. Milestone 2
 ("Catalog and content") was dropped.
 
 **Next step.** Merge the backend Insights endpoint, then the deploy of Milestone 1 (#8, below).
+
+## Archived Institutions and Courses
+
+Built against the backend's archive flag (branch `feat/archive-catalog` in bcn-backend-main; **this PR merges after
+it**). An archived Institution or Course disappears from the student app but stays here, so Sessions, stats and
+Accounts at those universities remain readable.
+
+- **Contract.** Institution and Course objects in admin responses (Insights `institutions` and `courses`, the Account
+  list's `institution`, and the Institutions list) carry `archivedAt`: an ISO 8601 string or `null`. The zod schemas
+  accept it as optional (`archivedAtSchema` in `src/lib/archived.ts`; missing reads as `null`), so the client still
+  works against a backend that does not send it. The Insights contract doc (`backend-insights-contract.md`) is the
+  backend's verbatim copy and was not edited here.
+- **Institutions list.** `fetchInstitutions(incoming)` now calls the admin-only `GET /api/v1/admin/institutions` with the
+  forwarded cookie (same shape as the public list, archived ones included). It is no longer public, so the callers
+  (Accounts list, Account detail) pass the request headers.
+- **The tag.** `ArchivedBadge` (`src/components/archived-badge.tsx`, an outline `Badge`, text `Common.archived`) sits
+  next to the name in the Insights Institutions and Courses tables, the Accounts table's Institution column, the
+  Institution filter, and the Institution select of the Profile form. The text is English like the rest of the
+  interface (`messages/en.json`).
+- **Profile form.** `offeredInstitutions` (`profile-form.ts`, pure and tested) offers an archived Institution only when
+  it is the Account's current one, so it stays selected (with its Majors) but no archived Institution is a new choice;
+  the backend refuses a move to an archived one. The Accounts filter keeps offering archived Institutions, to read history.
+- Majors and Chapters have no archive flag. Not checked: a run against the real backend or a look in a browser.
+  Tested in `tests/archived.test.ts`.
 
 ## Plan card (account page)
 
@@ -74,7 +98,7 @@ The simpler model that replaces it (backend ADR 0007, 2026-10-25):
 - Each Chapter has **one content folder on Bunny** (`courses/{course_id}/{chapter_id}/`), as before.
 
 What this app still reads from the Catalog: the public `GET /api/v1/courses`, only to fill the Course picker in
-the Enrollments card. The Institutions list for the Profile card is also public. The sidebar has Insights, Accounts, Audit
+the Enrollments card. The Institutions list for the Profile card and the filters is the admin `GET /api/v1/admin/institutions` (see "Archived Institutions and Courses"). The sidebar has Insights, Accounts, Audit
 log and My account. The Audit log shows an unknown target type as its raw value.
 
 The history is in git (`git log` for the reverted merges) and in the dropped "Catalog and content" section of
