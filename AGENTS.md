@@ -88,7 +88,7 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
 ## Account detail
 
 - `/accounts/[id]` is a server component: inside `<Suspense>` it fetches Better Auth's `admin/get-user` and the
-  public Institutions (`fetchAccountProfile`, `fetchInstitutions`), then renders `AccountHeader` and one
+  Institutions, archived ones included, from the admin `GET /api/v1/admin/institutions` (`fetchAccountProfile`, `fetchInstitutions`), then renders `AccountHeader` and one
   component per section, all in `src/components/accounts/detail/`. The header shows the name (in a `<bdi>`),
   email, Role, banned and two-factor badges.
 - **Sections are slots.** `ProfileSection` is built. `AccountActionsSection` (#5: ban, Device sessions, Role,

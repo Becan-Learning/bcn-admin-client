@@ -5,6 +5,7 @@
   },
   "Common": {
     "loading": "Loading",
+    "archived": "Archived",
     "somethingWentWrong": "Something went wrong",
     "tryAgain": "Try again",
     "continue": "Continue",

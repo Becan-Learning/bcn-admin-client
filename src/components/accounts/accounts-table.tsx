@@ -16,6 +16,7 @@ import {
   type Updater,
 } from "@tanstack/react-table";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
+import { ArchivedBadge } from "@/components/archived-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +34,7 @@ import {
   type AccountsQueryState,
 } from "@/lib/accounts/query-state";
 import type { AdminAccount } from "@/lib/accounts/types";
+import { isArchived } from "@/lib/archived";
 
 // The table only displays what the backend already sorted and paged, so both are manual and no row
 // models are registered. The URL holds the state; the table reads it and reports changes.
@@ -57,10 +59,20 @@ function isSortColumn(id: string): id is AccountSortColumn {
 }
 
 // English first; the Arabic name sits beneath it, so neither is hidden.
-function Localized({ name }: { name: { ar: string; en: string } }) {
+function Localized({
+  name,
+  archived = false,
+}: {
+  name: { ar: string; en: string };
+  archived?: boolean;
+}) {
   return (
     <div className="flex flex-col">
-      <span>{name.en}</span>
+      <span>
+        {name.en}
+        {archived ? " " : null}
+        <ArchivedBadge archived={archived} />
+      </span>
       <span lang="ar" className="text-xs text-muted-foreground">
         <bdi>{name.ar}</bdi>
       </span>
@@ -132,7 +144,7 @@ export function AccountsTable({
         id: "institution",
         header: t("columns.institution"),
         enableSorting: false,
-        cell: ({ row }) => <Localized name={row.original.institution.name} />,
+        cell: ({ row }) => <Localized name={row.original.institution.name} archived={isArchived(row.original.institution)} />,
       }),
       columnHelper.accessor((account) => account.major.name.en, {
         id: "major",

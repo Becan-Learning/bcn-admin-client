@@ -37,7 +37,7 @@ async function Accounts({ searchParams }: { searchParams: Promise<RawSearchParam
   const incoming = await headers();
   const [result, institutions] = await Promise.all([
     fetchAccounts(state, incoming),
-    fetchInstitutions(),
+    fetchInstitutions(incoming),
   ]);
   return <AccountsView state={state} institutions={institutions} result={result} />;
 }

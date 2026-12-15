@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatCount, splitDuration } from "@/lib/insights/format";
+import { isArchived } from "@/lib/archived";
 import type { CourseRow } from "@/lib/insights/types";
 import { cn } from "@/lib/utils";
 import { ExpandToggle } from "./expand-toggle";
@@ -58,7 +59,7 @@ export function CoursesTable({ courses }: { courses: CourseRow[] }) {
                             label={t(expanded ? "collapse" : "expand", { name: label })}
                             onToggle={() => toggle(course.id)}
                           />
-                          <LocalizedName prefix={course.code} name={course.name} />
+                          <LocalizedName prefix={course.code} name={course.name} archived={isArchived(course)} />
                         </div>
                       </TableCell>
                       <Metrics

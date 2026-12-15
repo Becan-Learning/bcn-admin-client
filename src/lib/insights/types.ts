@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { archivedAtSchema } from "@/lib/archived";
 import { RANGES } from "./range";
 
 // The contract of GET /api/v1/admin/insights (docs/backend-insights-contract.md). Unknown fields are
@@ -39,6 +40,7 @@ const courseRow = z.object({
   id: z.string().min(1),
   code: z.string(),
   name: localized,
+  archivedAt: archivedAtSchema,
   heldSessions: count,
   studySeconds: seconds,
   activeStudents: count,
@@ -48,6 +50,7 @@ const courseRow = z.object({
 const institutionRow = z.object({
   id: z.string().min(1),
   name: localized,
+  archivedAt: archivedAtSchema,
   students: count,
   signups: count,
   majors: z.array(
