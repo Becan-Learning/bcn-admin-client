@@ -71,8 +71,9 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
 
 - `/` is the home page. Same pattern as the Accounts list: a server component fetches `GET /api/v1/admin/insights`
   (`docs/backend-insights-contract.md`) inside `<Suspense>`, the range is `?range=7d|30d|90d` (default 30d), and the
-  client `InsightsView` draws it. Charts are shadcn `chart` (Recharts) with the `--chart-*` tokens. Allowance by Plan is
-  the current Period and ignores the range. Pure helpers: `src/lib/insights/`.
+  client `InsightsView` draws it. Charts are shadcn `chart` (Recharts) with the `--chart-*` tokens. Live answers by Plan (`liveAnswersByPlan`:
+  students, at-cap count and bands of cap used per Plan; Free counts the current Period, paid Plans the whole term)
+  ignores the range. Pure helpers: `src/lib/insights/`.
 
 ## Accounts list
 

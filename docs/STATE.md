@@ -33,7 +33,6 @@ Built against the backend's staff Plan actions (bcn-backend-main #99, #101 to #1
   Session list shows counted time only.
 - Not checked: a run against the real backend or a look in a browser. Tested: the pure rules, the response schemas and the
   calls with a mocked `fetch` (`tests/account-plan-card.test.ts`, `tests/account-plan-actions.test.ts`).
-- Still on the old Allowance shape: the Insights "Allowance by Plan" section (#40).
 
 ## Insights (home page `/`)
 
@@ -46,9 +45,16 @@ was built against fixtures shaped like the contract, never against the real endp
   hands the result to the client `InsightsView`. Picking a range is a navigation. Errors show through `Errors.<CODE>`
   with a retry; zero Students shows an empty state.
 - Sections, all in `src/components/insights/`: KPI cards, four shadcn charts (Recharts; `--chart-*` tokens), Courses
-  and Institutions tables whose rows open to Chapters and Majors, and Allowance by Plan (a table plus a stacked bar of
-  the usage bands). Allowance is the current Period and ignores the range; the UI says so. Pure transforms are in
+  and Institutions tables whose rows open to Chapters and Majors, and Live answers by Plan (see below). Pure transforms are in
   `format.ts`; tests use `tests/fixtures/insights.ts`.
+- **Live answers by Plan** (admin #40, backend #98, pricing spec workspace #86; replaces the minutes-based "Allowance by
+  Plan", whose `allowance` section the backend no longer sends). `liveAnswersByPlan` has one entry per Plan: scope, `cap`
+  (null = unlimited), `resetsEachPeriod`, `students`, `atCap` and the six `bands` of cap used. The section
+  (`live-answers-section.tsx`) is a table (cap, students, at the cap, share at the cap = `atCapShare`, the owner's first
+  pricing rule) and a stacked bar of the bands (the second: how heavily the cap is used). The caption says Free counts the
+  current Period and paid Plans the whole term, and that the range does not change it. The bands include Extra Live answers
+  in the cap; an unlimited Plan has no bands. No revenue or conversion figures. The contract copy is the backend's, verbatim.
+  Not checked: a run against the real backend or a look in a browser.
 - Added shadcn `chart` and `toggle-group` (and `toggle`). `chart.tsx` was changed to format tooltip numbers with
   `toLocaleString("en-US")`, so digits stay ASCII in any browser locale.
 - Not checked: a run against the real backend, and a visual check of the charts in a browser (a local mock backend

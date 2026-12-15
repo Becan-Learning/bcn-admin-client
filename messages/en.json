@@ -42,7 +42,7 @@
   "Pages": {
     "insights": {
       "title": "Insights",
-      "description": "How Students sign up, study and use their Allowance."
+      "description": "How Students sign up, study and use their Live answers."
     },
     "accounts": {
       "title": "Accounts",
@@ -719,14 +719,20 @@
       "noMajors": "This Institution has no Majors.",
       "empty": "There are no Institutions."
     },
-    "allowance": {
-      "title": "Allowance by Plan",
-      "note": "This is the current Period of each Student. The selected range does not change it.",
+    "liveAnswers": {
+      "title": "Live answers by Plan",
+      "note": "Free counts the current Period of each Student; paid Plans count the whole term. The selected range does not change it.",
       "plan": "Plan",
+      "cap": "Cap",
+      "capPerPeriod": "{cap} a Period",
+      "capPerTerm": "{cap} a term",
+      "unlimited": "Unlimited",
       "students": "Students",
-      "atLimit": "At limit",
-      "bandsTitle": "Share of the limit used",
-      "bandsDescription": "Students by how much of their Plan's limit they have used in the current Period.",
+      "atCap": "At the cap",
+      "atCapShare": "Share at the cap",
+      "noShare": "–",
+      "bandsTitle": "Share of the cap used",
+      "bandsDescription": "Students by how much of their Live answer cap they have used. The cap includes any Extra Live answers they were granted. An unlimited Plan has no bands.",
       "empty": "There are no Plans."
     }
   }
