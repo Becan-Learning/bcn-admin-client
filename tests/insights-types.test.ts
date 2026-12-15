@@ -12,6 +12,21 @@ describe("insightsSchema", () => {
     }
   });
 
+  it("reads the Live answers of each Plan, with the cap of an unlimited Plan as null", () => {
+    const base = insightsFixture();
+    const parsed = insightsSchema.parse({
+      ...base,
+      liveAnswersByPlan: [{ ...base.liveAnswersByPlan[0], cap: null }],
+    });
+    expect(parsed.liveAnswersByPlan[0]).toMatchObject({ id: "free", scope: "free-chapter", cap: null, atCap: 37 });
+    expect(insightsSchema.parse(base).liveAnswersByPlan).toHaveLength(3);
+  });
+
+  it("does not carry the removed minutes-based allowance section", () => {
+    const parsed = insightsSchema.parse({ ...insightsFixture(), allowance: { plans: [] } });
+    expect("allowance" in parsed).toBe(false);
+  });
+
   it("drops unknown fields", () => {
     const parsed = insightsSchema.parse({ ...insightsFixture(), extra: 1 });
     expect("extra" in parsed).toBe(false);
@@ -24,7 +39,7 @@ describe("insightsSchema", () => {
       series: [],
       institutions: [],
       courses: [],
-      allowance: { plans: [] },
+      liveAnswersByPlan: [],
     };
     expect(insightsSchema.safeParse(empty).success).toBe(true);
   });
@@ -42,7 +57,10 @@ describe("insightsSchema", () => {
       { ...base, courses: [{ ...base.courses[0], chapters: [{ ...base.courses[0].chapters[0], published: "yes" }] }] },
       { ...base, institutions: [{ ...base.institutions[0], id: "" }] },
       { ...base, institutions: [{ ...base.institutions[0], id: null, name: null }] },
-      { ...base, allowance: { plans: [{ ...base.allowance.plans[0], usage: [{ band: "101", students: 1 }] }] } },
+      { ...base, liveAnswersByPlan: [{ ...base.liveAnswersByPlan[0], bands: [{ band: "101", students: 1 }] }] },
+      { ...base, liveAnswersByPlan: [{ ...base.liveAnswersByPlan[0], scope: "two-courses" }] },
+      { ...base, liveAnswersByPlan: [{ ...base.liveAnswersByPlan[0], atCap: undefined }] },
+      { ...base, allowance: { plans: [] }, liveAnswersByPlan: undefined },
     ];
     for (const value of bad) {
       expect(insightsSchema.safeParse(value).success).toBe(false);

@@ -1,4 +1,4 @@
-import { ALLOWANCE_BANDS, type AllowanceBand, type BucketPoint, type PlanRow } from "./types";
+import { CAP_BANDS, type BucketPoint, type CapBand, type PlanRow } from "./types";
 
 // Whole numbers always print with ASCII digits and comma grouping, whatever the browser's locale.
 const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -35,11 +35,11 @@ export function chartSeries(series: readonly BucketPoint[]): ChartPoint[] {
   }));
 }
 
-export function bandLabel(band: AllowanceBand): string {
+export function bandLabel(band: CapBand): string {
   return `${band}%`;
 }
 
-// Chart keys for the six bands: `band0` to `band5`, in the order of ALLOWANCE_BANDS.
+// Chart keys for the six bands: `band0` to `band5`, in the order of CAP_BANDS.
 export const bandKey = (index: number) => `band${index}`;
 
 export type PlanChartRow = { id: string; plan: string } & Record<string, number | string>;
@@ -49,9 +49,16 @@ export type PlanChartRow = { id: string; plan: string } & Record<string, number 
 export function planChartRows(plans: readonly PlanRow[]): PlanChartRow[] {
   return plans.map((plan) => {
     const row: PlanChartRow = { id: plan.id, plan: plan.name.en };
-    ALLOWANCE_BANDS.forEach((band, index) => {
-      row[bandKey(index)] = plan.usage.find((entry) => entry.band === band)?.students ?? 0;
+    CAP_BANDS.forEach((band, index) => {
+      row[bandKey(index)] = plan.bands.find((entry) => entry.band === band)?.students ?? 0;
     });
     return row;
   });
+}
+
+// The share of a Plan's Students who reached the cap, as a whole percent (rounded to the nearest). A Plan with
+// no Students has no share.
+export function atCapShare(plan: Pick<PlanRow, "students" | "atCap">): number | null {
+  if (plan.students === 0) return null;
+  return Math.round((plan.atCap / plan.students) * 100);
 }
