@@ -51,9 +51,12 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
 ## Proxy and gate
 
 - `next.config.ts` rewrites `/api/auth/:path*` and `/api/v1/:path*` to `BACKEND_URL`, so cookies stay
-  first-party and host-only. Signing in here does not sign you in to the student app. Browser code
-  calls the same origin; server code calls `backendUrl()` and forwards only `cookie` and
-  `x-forwarded-for` (`src/lib/auth/forwarded-headers.ts`).
+  first-party and host-only. Signing in here does not sign you in to the student app.
+- Call the backend only through `src/lib/backend/`, never with a bare `fetch` (`authClient` calls
+  aside). Server reads use `readBackend` (`server.ts`: base URL, only `cookie` and `x-forwarded-for`
+  forwarded, zod parsing, one log line a failure with no query values); browser code uses
+  `readFromBrowser` and `changeFromBrowser` (`browser.ts`, same origin). Both have a time limit
+  (`request.ts`) and nothing is retried.
 - `src/proxy.ts` is only an optimistic check: no session cookie means a redirect to `/sign-in`.
   `/sign-in` and `/two-factor` are public (the challenge runs before the session cookie exists).
 - The real check is server-side. `src/lib/auth/session.ts` fetches
