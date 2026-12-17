@@ -34,6 +34,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: pnpm audit --prod --audit-level=high
+
       - run: pnpm lint
 
       # A clean checkout has no .next/types, which tsconfig.json includes.
