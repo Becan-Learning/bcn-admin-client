@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffAuditValues } from "@/lib/audit-log/diff";
+import { auditDisplayValue, diffAuditValues } from "@/lib/audit-log/diff";
 
 describe("diffAuditValues", () => {
   it("lists only the keys that changed", () => {
@@ -49,5 +49,20 @@ describe("diffAuditValues", () => {
     const b = diffAuditValues({ a: 1, b: 1 }, { a: 2, b: 2 }).map((c) => c.key);
     expect(a).toEqual(["a", "b"]);
     expect(b).toEqual(a);
+  });
+});
+
+describe("auditDisplayValue", () => {
+  it("shows a recorded instant in Riyadh time", () => {
+    expect(auditDisplayValue("banExpires", "2026-12-16T21:30:00.000Z")).toBe("2026-12-17T00:30:00.000+03:00");
+    expect(auditDisplayValue("periodStart", "2026-12-16T21:30:00.000Z")).toBe("2026-12-17T00:30:00.000+03:00");
+  });
+
+  it("leaves days, text, empty and unreadable values as they are", () => {
+    expect(auditDisplayValue("termEndsOn", "2026-12-31")).toBe("2026-12-31");
+    expect(auditDisplayValue("banReason", "2026-12-16T21:30:00.000Z")).toBe("2026-12-16T21:30:00.000Z");
+    expect(auditDisplayValue("banExpires", "soon")).toBe("soon");
+    expect(auditDisplayValue("banExpires", null)).toBeNull();
+    expect(auditDisplayValue("banExpires", undefined)).toBeUndefined();
   });
 });

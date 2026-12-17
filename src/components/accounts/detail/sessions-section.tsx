@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatDateTimeUtc, formatDuration } from "@/lib/accounts/format";
+import { formatDuration } from "@/lib/accounts/format";
 import { fetchAccountSessions } from "@/lib/accounts/fetch-detail";
 import type { AccountProfile } from "@/lib/accounts/fetch-account";
 import type { RawSearchParams } from "@/lib/accounts/query-state";
@@ -27,6 +27,7 @@ import {
   sessionsPageHref,
 } from "@/lib/accounts/sessions-page";
 import { CourseName } from "./course-name";
+import { DateTimeWithZone } from "./date-time";
 import { SectionError, SectionSkeleton } from "./section-states";
 
 // Sessions: server-paged, ten a page, the page kept in the `sessionsPage` search param. Loads inside
@@ -115,7 +116,7 @@ async function SessionsData({
                   return (
                     <TableRow key={session.id}>
                       <TableCell className="whitespace-nowrap">
-                        {formatDateTimeUtc(session.issuedAt)}
+                        <DateTimeWithZone iso={session.issuedAt} />
                       </TableCell>
                       <TableCell>
                         <CourseName code={session.course.code} name={session.course.name} />
