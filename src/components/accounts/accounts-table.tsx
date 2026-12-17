@@ -35,6 +35,7 @@ import {
 } from "@/lib/accounts/query-state";
 import type { AdminAccount } from "@/lib/accounts/types";
 import { isArchived } from "@/lib/archived";
+import { formatDate, formatDateTime } from "@/lib/datetime";
 
 // The table only displays what the backend already sorted and paged, so both are manual and no row
 // models are registered. The URL holds the state; the table reads it and reports changes.
@@ -44,15 +45,6 @@ const features = tableFeatures({
   rowSortingFeature,
 });
 const columnHelper = createColumnHelper<typeof features, AdminAccount>();
-
-// UTC on purpose: the server and the browser then render the same text, and an Admin comparing two
-// screens sees the same day.
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
-const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
 
 function isSortColumn(id: string): id is AccountSortColumn {
   return SORT_COLUMNS.some((column) => column === id);
@@ -94,6 +86,7 @@ export function AccountsTable({
   onPage: (page: number) => void;
 }) {
   const t = useTranslations("Accounts");
+  const common = useTranslations("Common");
   const router = useRouter();
 
   const columns = useMemo(() => {
@@ -193,7 +186,7 @@ export function AccountsTable({
               variant="destructive"
               title={
                 banExpires
-                  ? t("bannedUntil", { date: dateTimeFormat.format(new Date(banExpires)) })
+                  ? t("bannedUntil", { date: formatDateTime(new Date(banExpires)) })
                   : undefined
               }
             >
@@ -207,14 +200,17 @@ export function AccountsTable({
         cell: ({ row }) => {
           const created = new Date(row.original.createdAt);
           return (
-            <span className="whitespace-nowrap" title={dateTimeFormat.format(created) + " UTC"}>
-              {dateFormat.format(created)}
+            <span
+              className="whitespace-nowrap"
+              title={common("riyadhDateTime", { date: formatDateTime(created) })}
+            >
+              {formatDate(created)}
             </span>
           );
         },
       }),
     ]);
-  }, [t, state.sortBy, state.sortDirection, onSort]);
+  }, [t, common, state.sortBy, state.sortDirection, onSort]);
 
   const sorting: SortingState = [{ id: state.sortBy, desc: state.sortDirection === "desc" }];
   const pagination: PaginationState = { pageIndex: state.page - 1, pageSize: PAGE_SIZE };

@@ -25,9 +25,9 @@ import {
 import { endEnrollment, grantEnrollment } from "@/lib/accounts/enrollment-actions";
 import { grantableCourses } from "@/lib/accounts/enrollment-picker";
 import type { AdminEnrollment, CatalogCourse } from "@/lib/accounts/detail-types";
-import { formatDateTimeUtc } from "@/lib/accounts/format";
 import { ConfirmDialog } from "./confirm-dialog";
 import { CourseName } from "./course-name";
+import { DateTimeWithZone } from "./date-time";
 import { useAccountAction } from "./use-account-action";
 
 // `catalog` is null when the Catalog could not be loaded: the table still works, only the picker
@@ -95,11 +95,11 @@ export function EnrollmentsCard({
                       <CourseName code={enrollment.course.code} name={enrollment.course.name} />
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {formatDateTimeUtc(enrollment.enrolledAt)}
+                      <DateTimeWithZone iso={enrollment.enrolledAt} />
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
                       {enrollment.endedAt ? (
-                        formatDateTimeUtc(enrollment.endedAt)
+                        <DateTimeWithZone iso={enrollment.endedAt} />
                       ) : (
                         <Badge variant="secondary">{t("active")}</Badge>
                       )}

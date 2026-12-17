@@ -7,7 +7,6 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { AccountAllowance, CatalogCourse, ListedPlan } from "@/lib/accounts/detail-types";
-import { formatDateUtc } from "@/lib/accounts/format";
 import { activatePlan, changePlan } from "@/lib/accounts/plan-actions";
 import {
   choiceComplete,
@@ -18,6 +17,7 @@ import {
   planBody,
   planOptionLabel,
 } from "@/lib/accounts/plan-card";
+import { formatCalendarDay } from "@/lib/datetime";
 import { ConfirmDialog } from "./confirm-dialog";
 import { useAccountAction } from "./use-account-action";
 
@@ -58,7 +58,7 @@ export function PlanChoiceForm({
   const course = takesCourse ? (catalog?.find((candidate) => candidate.id === courseId) ?? null) : null;
   const complete = choiceComplete(available, choice);
   const unchanged = change && choiceUnchanged(allowance, available, choice);
-  const termEnd = selectedPlan?.termEndsOn ? formatDateUtc(selectedPlan.termEndsOn) : null;
+  const termEnd = selectedPlan?.termEndsOn ? formatCalendarDay(selectedPlan.termEndsOn) : null;
 
   async function confirm() {
     const body = planBody(available, choice, note);
@@ -113,7 +113,7 @@ export function PlanChoiceForm({
                       <span dir="auto">
                         {planOptionLabel(
                           plan,
-                          plan.termEndsOn ? common("until", { date: formatDateUtc(plan.termEndsOn) }) : null,
+                          plan.termEndsOn ? common("until", { date: formatCalendarDay(plan.termEndsOn) }) : null,
                         )}
                       </span>
                     </SelectItem>

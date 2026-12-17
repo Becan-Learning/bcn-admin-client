@@ -4,7 +4,6 @@ import {
   bandKey,
   bandLabel,
   chartSeries,
-  formatBucketDate,
   formatCount,
   planChartRows,
   splitDuration,
@@ -28,14 +27,6 @@ describe("splitDuration", () => {
   it("treats bad input as zero", () => {
     expect(splitDuration(-5)).toEqual({ hours: 0, minutes: 0 });
     expect(splitDuration(Number.NaN)).toEqual({ hours: 0, minutes: 0 });
-  });
-});
-
-describe("formatBucketDate", () => {
-  it("shows the local calendar day without shifting it", () => {
-    expect(formatBucketDate("2026-09-27")).toBe("Sep 27");
-    expect(formatBucketDate("2026-01-01")).toBe("Jan 1");
-    expect(formatBucketDate("2026-12-31")).toBe("Dec 31");
   });
 });
 

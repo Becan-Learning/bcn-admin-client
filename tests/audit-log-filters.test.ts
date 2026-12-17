@@ -81,10 +81,21 @@ describe("toBackendQuery", () => {
     expect([...query.keys()].sort()).toEqual(["limit", "offset"]);
   });
 
-  it("sends the dates as they are", () => {
-    const query = toBackendQuery({ page: 1, from: "2026-01-02", to: "2026-02-03" });
-    expect(query.get("from")).toBe("2026-01-02");
-    expect(query.get("to")).toBe("2026-02-03");
+  it("sends the first and last instant of one Riyadh day", () => {
+    const query = toBackendQuery({ page: 1, from: "2026-12-17", to: "2026-12-17" });
+    expect(query.get("from")).toBe("2026-12-16T21:00:00.000Z");
+    expect(query.get("to")).toBe("2026-12-17T20:59:59.999Z");
+  });
+
+  it("sends the ends of a range of Riyadh days", () => {
+    const query = toBackendQuery({ page: 1, from: "2026-01-01", to: "2026-02-03" });
+    expect(query.get("from")).toBe("2025-12-31T21:00:00.000Z");
+    expect(query.get("to")).toBe("2026-02-03T20:59:59.999Z");
+  });
+
+  it("keeps plain dates in the page's own URL", () => {
+    const params = toPageParams({ page: 1, from: "2026-12-17", to: "2026-12-18" });
+    expect(params.toString()).toBe("from=2026-12-17&to=2026-12-18");
   });
 });
 

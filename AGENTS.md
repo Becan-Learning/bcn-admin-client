@@ -70,6 +70,15 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
 - Everything is noindex: `robots` metadata plus an `X-Robots-Tag` header in `next.config.ts`.
 - There is no sign-up page and no "trust this device" option.
 
+## Dates and times
+
+- Every date and time is shown in **Riyadh time** (`Asia/Riyadh`, UTC+3 all year), whatever the Admin's zone. Format
+  them only through `src/lib/datetime.ts`; never build an `Intl.DateTimeFormat` or call `toLocale*String` for a date
+  elsewhere. The one exception is the Insights footnote, which uses the zone in the backend's reply.
+- A screen that shows a time of day says it is Riyadh time at least once, in `messages/en.json`.
+- A `YYYY-MM-DD` day (a Plan's Term end, an Insights bucket) is already a Riyadh day, not an instant: show that same day.
+- The Audit log's date filter is in Riyadh days: `toBackendQuery` sends each day's first and last instant.
+
 ## Insights
 
 - `/` is the home page. Same pattern as the Accounts list: a server component fetches `GET /api/v1/admin/insights`
