@@ -8,6 +8,7 @@
     "archived": "Archived",
     "somethingWentWrong": "Something went wrong",
     "tryAgain": "Try again",
+    "errorReference": "Reference: {digest}",
     "continue": "Continue",
     "signOut": "Sign out",
     "signingOut": "Signing out",

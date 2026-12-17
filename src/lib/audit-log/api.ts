@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { authErrorKey, type AuthErrorKey } from "@/lib/auth/errors";
+import { readFromBrowser } from "@/lib/backend/browser";
 
 const values = z.record(z.string(), z.unknown()).nullable();
 
@@ -29,43 +30,15 @@ export type AuditResult =
   | { ok: true; page: AuditPage }
   | { ok: false; errorKey: AuthErrorKey };
 
-// The backend's errors look like `{ error: { code, message } }`. Only the code is used: the
-// message is mapped to our own text through `Errors` in messages/en.json.
-async function errorCode(response: Response): Promise<string | undefined> {
-  try {
-    const body: unknown = await response.json();
-    const code = (body as { error?: { code?: unknown } } | null)?.error?.code;
-    return typeof code === "string" ? code : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-// Same origin: next.config.ts rewrites /api/v1/* to the backend, so the Account cookie goes along.
 export async function fetchAuditLog(
   query: URLSearchParams | string,
   signal?: AbortSignal,
 ): Promise<AuditResult> {
-  let response: Response;
-  try {
-    response = await fetch(`/api/v1/admin/audit-log?${query}`, {
-      cache: "no-store",
-      signal,
-    });
-  } catch {
-    return { ok: false, errorKey: "NETWORK" };
-  }
-
-  if (!response.ok) {
-    const code = await errorCode(response);
-    return { ok: false, errorKey: authErrorKey({ code, status: response.status }) };
-  }
-
-  try {
-    const parsed = pageSchema.safeParse(await response.json());
-    if (parsed.success) return { ok: true, page: parsed.data };
-  } catch {
-    // Not JSON: treated like any other unreadable answer.
-  }
-  return { ok: false, errorKey: "UNKNOWN" };
+  const result = await readFromBrowser(`/api/v1/admin/audit-log?${query}`, pageSchema, signal);
+  if (result.ok) return { ok: true, page: result.data };
+  if (result.kind === "network") return { ok: false, errorKey: "NETWORK" };
+  if (result.kind === "invalid") return { ok: false, errorKey: "UNKNOWN" };
+  // Only the code is used, never the backend's text. Not `backendErrorKey`: here a 401 shows the
+  // key of its own code.
+  return { ok: false, errorKey: authErrorKey(result) };
 }
