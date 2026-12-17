@@ -11,8 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/lib/auth/client";
 import { authErrorKey, type AuthClientError, type AuthErrorKey } from "@/lib/auth/errors";
 import { sortDeviceSessions, type DeviceSession } from "@/lib/account/device-sessions";
-
-const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
+import { formatDateTime12h, readInstant } from "@/lib/datetime";
 
 type Load =
   | { status: "loading" }
@@ -153,6 +152,6 @@ export function DeviceSessionsCard({ currentSessionId }: { currentSessionId: str
 }
 
 function formatDate(value: Date | string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : dateFormat.format(date);
+  const instant = readInstant(value);
+  return instant ? formatDateTime12h(instant) : "";
 }

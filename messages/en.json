@@ -8,6 +8,7 @@
     "archived": "Archived",
     "somethingWentWrong": "Something went wrong",
     "tryAgain": "Try again",
+    "errorReference": "Reference: {digest}",
     "continue": "Continue",
     "signOut": "Sign out",
     "signingOut": "Signing out",
@@ -22,7 +23,8 @@
     "download": "Download",
     "yes": "Yes",
     "no": "No",
-    "empty": "empty"
+    "empty": "empty",
+    "riyadhDateTime": "{date} Riyadh"
   },
   "Nav": {
     "label": "Navigation",
@@ -165,12 +167,12 @@
       "targetIdPlaceholder": "Paste an Account id",
       "from": "From",
       "to": "To",
-      "dateHelp": "Dates cover whole days in UTC.",
+      "dateHelp": "Dates cover whole days in Riyadh time.",
       "apply": "Apply filters",
       "clear": "Clear filters"
     },
     "columns": {
-      "time": "Time",
+      "time": "Time (Riyadh)",
       "actor": "Admin",
       "action": "Action",
       "target": "Target",
@@ -267,7 +269,7 @@
     },
     "sessions": {
       "title": "Device sessions",
-      "description": "Where your Account is signed in.",
+      "description": "Where your Account is signed in. Times are in Riyadh time.",
       "current": "This device",
       "unknownDevice": "Unknown device",
       "unknownIp": "Unknown address",
@@ -319,7 +321,7 @@
     "twoFactorOn": "On",
     "twoFactorOff": "Off",
     "banned": "Banned",
-    "bannedUntil": "Banned until {date}",
+    "bannedUntil": "Banned until {date} Riyadh",
     "notBanned": "No",
     "summary": "{total, plural, =0 {No Accounts} one {1 Account} other {# Accounts}}",
     "pageOf": "Page {page} of {pages}",
@@ -581,9 +583,9 @@
         "reasonLabel": "Reason",
         "noReason": "No reason was given.",
         "bannedNotice": "This Account is banned.",
-        "expiresAt": "The ban ends <time>{date}</time>.",
+        "expiresAt": "The ban ends <time>{date}</time> (Riyadh time).",
         "never": "The ban does not end on its own.",
-        "expiredAt": "The ban ended <time>{date}</time>. It lifts when the Student next tries to sign in, or you can lift it now.",
+        "expiredAt": "The ban ended <time>{date}</time> (Riyadh time). It lifts when the Student next tries to sign in, or you can lift it now.",
         "action": "Ban Account",
         "dialogTitle": "Ban this Account?",
         "dialogDescription": "The Student cannot sign in while banned, and every Device session ends now.",
@@ -606,7 +608,7 @@
       },
       "devices": {
         "title": "Device sessions",
-        "description": "Where this Account is signed in. Revoking a Device session signs that device out.",
+        "description": "Where this Account is signed in. Revoking a Device session signs that device out. Times are in Riyadh time.",
         "loading": "Loading Device sessions",
         "empty": "No Device sessions. This Account is not signed in anywhere.",
         "unknownDevice": "Unknown device",

@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { ArrowRightIcon } from "lucide-react";
-import { diffAuditValues, type AuditValues } from "@/lib/audit-log/diff";
+import { auditDisplayValue, diffAuditValues, type AuditValues } from "@/lib/audit-log/diff";
 import { fieldLabelKey } from "@/lib/audit-log/labels";
 
 function Value({ value }: { value: unknown }) {
@@ -36,9 +36,9 @@ export function AuditEntryChanges({ before, after }: { before: AuditValues; afte
         <div key={change.key} className="flex flex-wrap items-baseline gap-x-2">
           <dt className="text-muted-foreground">{labelOf(change.key)}</dt>
           <dd className="flex flex-wrap items-baseline gap-x-1.5">
-            <Value value={change.before} />
+            <Value value={auditDisplayValue(change.key, change.before)} />
             <ArrowRightIcon aria-hidden className="size-3 self-center text-muted-foreground rtl:rotate-180" />
-            <Value value={change.after} />
+            <Value value={auditDisplayValue(change.key, change.after)} />
           </dd>
         </div>
       ))}

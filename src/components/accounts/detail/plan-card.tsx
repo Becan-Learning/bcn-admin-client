@@ -9,7 +9,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { AccountAllowance, CatalogCourse, ListedPlan } from "@/lib/accounts/detail-types";
-import { formatDateUtc } from "@/lib/accounts/format";
 import { endPlan } from "@/lib/accounts/plan-actions";
 import {
   canGrantLiveAnswers,
@@ -18,6 +17,7 @@ import {
   liveAnswersFigures,
   NOTE_MAX,
 } from "@/lib/accounts/plan-card";
+import { formatCalendarDay, formatDate, readInstant } from "@/lib/datetime";
 import { ConfirmDialog } from "./confirm-dialog";
 import { GrantLiveAnswersForm } from "./grant-live-answers-form";
 import { PlanChoiceForm } from "./plan-choice-form";
@@ -92,7 +92,7 @@ export function PlanCard({
             <div>
               <dt className="text-sm text-muted-foreground">{t("termEnd")}</dt>
               <dd className="font-medium">
-                {shown.plan.termEndsOn ? formatDateUtc(shown.plan.termEndsOn) : t("noTermEnd")}
+                {shown.plan.termEndsOn ? formatCalendarDay(shown.plan.termEndsOn) : t("noTermEnd")}
               </dd>
             </div>
           ) : (
@@ -100,8 +100,8 @@ export function PlanCard({
               <dt className="text-sm text-muted-foreground">{t("period")}</dt>
               <dd className="font-medium">
                 {t("periodRange", {
-                  start: formatDateUtc(shown.period.start),
-                  end: formatDateUtc(shown.period.end),
+                  start: riyadhDay(shown.period.start),
+                  end: riyadhDay(shown.period.end),
                 })}
               </dd>
             </div>
@@ -138,7 +138,7 @@ export function PlanCard({
           ) : null}
           {shown.liveAnswers.resetsAt ? (
             <p className="text-sm text-muted-foreground">
-              {t("resetsOn", { date: formatDateUtc(shown.liveAnswers.resetsAt) })}
+              {t("resetsOn", { date: riyadhDay(shown.liveAnswers.resetsAt) })}
             </p>
           ) : null}
         </div>
@@ -177,6 +177,12 @@ export function PlanCard({
       </CardContent>
     </Card>
   );
+}
+
+// The Riyadh day of an instant. An unreadable one is shown as it came.
+function riyadhDay(iso: string): string {
+  const instant = readInstant(iso);
+  return instant ? formatDate(instant) : iso;
 }
 
 // Back to Free with a fresh Period, behind a confirmation. The optional note is for the Audit log.

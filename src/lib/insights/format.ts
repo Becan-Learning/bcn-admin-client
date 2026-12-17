@@ -1,3 +1,4 @@
+import { formatShortCalendarDay } from "@/lib/datetime";
 import { CAP_BANDS, type BucketPoint, type CapBand, type PlanRow } from "./types";
 
 // Whole numbers always print with ASCII digits and comma grouping, whatever the browser's locale.
@@ -12,14 +13,6 @@ export function splitDuration(seconds: number): { hours: number; minutes: number
   return { hours: Math.floor(total / 60), minutes: total % 60 };
 }
 
-// A bucket's `date` is a local calendar day (YYYY-MM-DD, Asia/Riyadh), not an instant. It is shown
-// as that same day: parsed and formatted in UTC so the reader's own time zone never shifts it.
-const dayFormat = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
-export function formatBucketDate(date: string): string {
-  const [year, month, day] = date.split("-").map(Number);
-  return dayFormat.format(new Date(Date.UTC(year, month - 1, day)));
-}
-
 export type ChartPoint = BucketPoint & {
   // "Sep 27": the X-axis tick and the tooltip heading (the page adds "Week of" for week buckets).
   label: string;
@@ -30,7 +23,8 @@ export type ChartPoint = BucketPoint & {
 export function chartSeries(series: readonly BucketPoint[]): ChartPoint[] {
   return series.map((point) => ({
     ...point,
-    label: formatBucketDate(point.date),
+    // A bucket's `date` is a Riyadh calendar day (YYYY-MM-DD), not an instant.
+    label: formatShortCalendarDay(point.date),
     studyHours: Math.round((point.studySeconds / 3600) * 100) / 100,
   }));
 }

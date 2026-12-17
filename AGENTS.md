@@ -51,9 +51,12 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
 ## Proxy and gate
 
 - `next.config.ts` rewrites `/api/auth/:path*` and `/api/v1/:path*` to `BACKEND_URL`, so cookies stay
-  first-party and host-only. Signing in here does not sign you in to the student app. Browser code
-  calls the same origin; server code calls `backendUrl()` and forwards only `cookie` and
-  `x-forwarded-for` (`src/lib/auth/forwarded-headers.ts`).
+  first-party and host-only. Signing in here does not sign you in to the student app.
+- Call the backend only through `src/lib/backend/`, never with a bare `fetch` (`authClient` calls
+  aside). Server reads use `readBackend` (`server.ts`: base URL, only `cookie` and `x-forwarded-for`
+  forwarded, zod parsing, one log line a failure with no query values); browser code uses
+  `readFromBrowser` and `changeFromBrowser` (`browser.ts`, same origin). Both have a time limit
+  (`request.ts`) and nothing is retried.
 - `src/proxy.ts` is only an optimistic check: no session cookie means a redirect to `/sign-in`.
   `/sign-in` and `/two-factor` are public (the challenge runs before the session cookie exists).
 - The real check is server-side. `src/lib/auth/session.ts` fetches
@@ -66,6 +69,15 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
 - Request-time reads (cookies, the session) must sit inside `<Suspense>`: Cache Components is on.
 - Everything is noindex: `robots` metadata plus an `X-Robots-Tag` header in `next.config.ts`.
 - There is no sign-up page and no "trust this device" option.
+
+## Dates and times
+
+- Every date and time is shown in **Riyadh time** (`Asia/Riyadh`, UTC+3 all year), whatever the Admin's zone. Format
+  them only through `src/lib/datetime.ts`; never build an `Intl.DateTimeFormat` or call `toLocale*String` for a date
+  elsewhere. The one exception is the Insights footnote, which uses the zone in the backend's reply.
+- A screen that shows a time of day says it is Riyadh time at least once, in `messages/en.json`.
+- A `YYYY-MM-DD` day (a Plan's Term end, an Insights bucket) is already a Riyadh day, not an instant: show that same day.
+- The Audit log's date filter is in Riyadh days: `toBackendQuery` sends each day's first and last instant.
 
 ## Insights
 

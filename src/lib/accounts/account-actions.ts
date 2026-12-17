@@ -2,7 +2,8 @@
 // and /api/v1/* to the backend, so the Admin's cookie goes along.
 import { authClient } from "@/lib/auth/client";
 import { authErrorKey, type AuthClientError, type AuthErrorKey } from "@/lib/auth/errors";
-import { backendErrorKey } from "./errors";
+import { changeFromBrowser } from "@/lib/backend/browser";
+import { failureErrorKey } from "./errors";
 import { accountActionErrorKey } from "./account-safety";
 import { placeProfileError, isEmailFieldError, type ProfileChanges, type ProfileFailure } from "./profile-form";
 
@@ -53,31 +54,12 @@ export async function markEmailVerified(userId: string): Promise<ActionResult> {
   return { ok: false, errorKey: authErrorKey(result.error) };
 }
 
-async function errorCode(response: Response): Promise<string | undefined> {
-  try {
-    const body: unknown = await response.json();
-    const code = (body as { error?: { code?: unknown } } | null)?.error?.code;
-    return typeof code === "string" ? code : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 async function postEmailRoute(accountId: string, route: string): Promise<ActionResult> {
-  let response: Response;
-  try {
-    response = await fetch(`/api/v1/admin/accounts/${encodeURIComponent(accountId)}/${route}`, {
-      method: "POST",
-      cache: "no-store",
-    });
-  } catch {
-    return { ok: false, errorKey: "NETWORK" };
-  }
-  if (response.ok) return { ok: true };
-  return {
-    ok: false,
-    errorKey: backendErrorKey({ status: response.status, code: await errorCode(response) }),
-  };
+  const reply = await changeFromBrowser(
+    `/api/v1/admin/accounts/${encodeURIComponent(accountId)}/${route}`,
+    "POST",
+  );
+  return reply.ok ? { ok: true } : { ok: false, errorKey: failureErrorKey(reply) };
 }
 
 // Both answer 204 and write an Audit log entry on the backend.

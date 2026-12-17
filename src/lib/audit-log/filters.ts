@@ -1,3 +1,4 @@
+import { riyadhDayEnd, riyadhDayStart } from "@/lib/datetime";
 import { isAuditAction, type AuditAction } from "./actions";
 
 export const PAGE_SIZE = 50;
@@ -10,7 +11,7 @@ export type AuditFilters = {
   action?: AuditAction;
   actorId?: string;
   targetId?: string;
-  // ISO dates (YYYY-MM-DD). The backend reads each as a whole UTC day.
+  // ISO dates (YYYY-MM-DD), each a Riyadh day.
   from?: string;
   to?: string;
 };
@@ -70,7 +71,8 @@ export function toPageParams(filters: AuditFilters): URLSearchParams {
 }
 
 // The query for GET /api/v1/admin/audit-log. The target filter is an Account id, so it also names
-// the target type.
+// the target type. A bare date would be read as a UTC day, so the Riyadh day is sent as its first and
+// last instant (`to` is inclusive to the millisecond).
 export function toBackendQuery(filters: AuditFilters): URLSearchParams {
   const params = new URLSearchParams();
   params.set("limit", String(PAGE_SIZE));
@@ -81,8 +83,8 @@ export function toBackendQuery(filters: AuditFilters): URLSearchParams {
     params.set("targetType", "account");
     params.set("targetId", filters.targetId);
   }
-  if (filters.from) params.set("from", filters.from);
-  if (filters.to) params.set("to", filters.to);
+  if (filters.from) params.set("from", riyadhDayStart(filters.from));
+  if (filters.to) params.set("to", riyadhDayEnd(filters.to));
   return params;
 }
 

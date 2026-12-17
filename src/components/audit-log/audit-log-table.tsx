@@ -2,19 +2,18 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatDateTimeSeconds, readInstant, toRiyadhIso } from "@/lib/datetime";
 import { actionLabelKey, targetTypeLabelKey } from "@/lib/audit-log/labels";
 import type { AuditEntry } from "@/lib/audit-log/api";
 import { AuditEntryChanges } from "./audit-entry-changes";
 
-const timeFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "medium" });
-
 function Time({ iso }: { iso: string }) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return <span>{iso}</span>;
-  // Shown in the Admin's local time; the absolute value is on hover.
+  const instant = readInstant(iso);
+  if (!instant) return <span>{iso}</span>;
+  // The full value, with its offset, is on hover.
   return (
-    <time dateTime={iso} title={iso} className="whitespace-nowrap">
-      {timeFormat.format(date)}
+    <time dateTime={iso} title={toRiyadhIso(instant)} className="whitespace-nowrap">
+      {formatDateTimeSeconds(instant)}
     </time>
   );
 }

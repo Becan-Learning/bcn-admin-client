@@ -2,8 +2,7 @@ import "server-only";
 
 import { headers } from "next/headers";
 import { z } from "zod";
-import { backendUrl } from "./backend";
-import { forwardedHeaders } from "./forwarded-headers";
+import { readBackend } from "@/lib/backend/server";
 
 // Only what the dashboard uses. Unknown fields are dropped, so nothing else reaches the client.
 const adminSessionSchema = z.object({
@@ -26,27 +25,25 @@ const adminSessionSchema = z.object({
 
 export type AdminSession = z.infer<typeof adminSessionSchema>;
 
+// `get-session` answers `null` when nobody is signed in.
+const sessionReplySchema = adminSessionSchema.nullable();
+
 // `disableCookieCache=true` makes the backend read the session row, not the signed cookie cache, so
-// a ban, a Role change or a two-factor change shows up at once.
+// a ban, a Role change or a two-factor change shows up at once. No answer in time, a 5xx or a body
+// that cannot be read throws: it does not mean signed out, and it must not let anyone through.
 export async function getSessionFromHeaders(
   incoming: Pick<Headers, "get">
 ): Promise<AdminSession | null> {
-  const response = await fetch(`${backendUrl()}/api/auth/get-session?disableCookieCache=true`, {
-    headers: forwardedHeaders(incoming),
-    cache: "no-store"
-  });
-  if (response.status === 401 || response.status === 403) return null;
-  if (!response.ok) throw new Error(`Session check failed (${response.status})`);
-
-  const data: unknown = await response.json();
-  if (data === null) return null;
-
-  const parsed = adminSessionSchema.safeParse(data);
-  if (!parsed.success) {
-    console.error("Invalid session response from the backend");
-    return null;
-  }
-  return parsed.data;
+  const result = await readBackend(
+    "/api/auth/get-session?disableCookieCache=true",
+    sessionReplySchema,
+    incoming
+  );
+  if (result.ok) return result.data;
+  if (result.kind === "http" && (result.status === 401 || result.status === 403)) return null;
+  const reason =
+    result.kind === "network" ? result.code : result.kind === "invalid" ? "unreadable reply" : result.status;
+  throw new Error(`Session check failed (${reason})`);
 }
 
 // Read the request outside any try/catch, so Next's dynamic-render signals are not swallowed.

@@ -1,24 +1,24 @@
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { formatDateTime, formatDateTime12h, readInstant } from "@/lib/datetime";
 
-const format = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
+// "17 Dec 2026, 00:30 Riyadh". An unreadable date is shown as it came.
+export function DateTimeWithZone({ iso }: { iso: string }) {
+  const t = useTranslations("Common");
+  const instant = readInstant(iso);
+  return instant ? t("riyadhDateTime", { date: formatDateTime(instant) }) : iso;
+}
 
-// Values for a `t.rich` message that holds `<time>{date}</time>`: the date in the viewer's own time
-// zone inside a <time> element. The server renders in its zone and the browser in the viewer's, so the
-// two texts may differ: suppressHydrationWarning keeps React from complaining. An unreadable date
-// renders as nothing.
+// Values for a `t.rich` message that holds `<time>{date}</time>`: the date inside a <time> element.
+// An unreadable date renders as nothing.
 export function timeValues(value: Date | string): {
   date: string;
   time: (chunks: ReactNode) => ReactNode;
 } {
-  const date = new Date(value);
-  const valid = !Number.isNaN(date.getTime());
+  const instant = readInstant(value);
   return {
-    date: valid ? format.format(date) : "",
+    date: instant ? formatDateTime12h(instant) : "",
     time: (chunks) =>
-      valid ? (
-        <time dateTime={date.toISOString()} suppressHydrationWarning>
-          {chunks}
-        </time>
-      ) : null,
+      instant ? <time dateTime={instant.toISOString()}>{chunks}</time> : null,
   };
 }
