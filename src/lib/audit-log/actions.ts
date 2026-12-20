@@ -16,6 +16,7 @@ export const AUDIT_ACTIONS = [
   "plan.change",
   "plan.end",
   "plan.grant-live-answers",
+  "plan.update",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

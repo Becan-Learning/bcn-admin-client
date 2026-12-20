@@ -30,6 +30,7 @@
     "label": "Navigation",
     "insights": "Insights",
     "accounts": "Accounts",
+    "plans": "Plans",
     "auditLog": "Audit log",
     "myAccount": "My account",
     "toggleSidebar": "Toggle sidebar"
@@ -50,6 +51,11 @@
     "accounts": {
       "title": "Accounts",
       "description": "Find any Account by name, email or phone, then open it."
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "What each Plan sells for: Price, sale, Term end and badge. A change applies to the next purchase only.",
+      "loadFailed": "Could not load the Plans"
     },
     "auditLog": {
       "title": "Audit log",
@@ -144,14 +150,85 @@
     "ADMIN_SELF_TARGET": "You cannot do this to your own Account.",
     "INVALID_REQUEST": "Check the values and try again.",
     "PLAN_NOT_FOUND": "This Plan no longer exists. Reload the page to refresh the list.",
-    "PLAN_NOT_PAID": "The Free Plan cannot be activated. To return an Account to Free, end its paid Plan.",
+    "PLAN_NOT_PAID": "The Free Plan cannot be activated, and it has no Price, sale or Term end to edit. To return an Account to Free, end its paid Plan.",
     "PLAN_NOT_AVAILABLE": "This Plan is not on sale: it is unlisted or past its Term end. Reload the page to refresh the list.",
     "COURSE_REQUIRED": "Single course needs a Course. Choose one.",
     "COURSE_NOT_ALLOWED": "This Plan takes no Course. Remove the Course and try again.",
     "NOT_ON_PAID_PLAN": "This Account is not on a paid Plan. Reload the page to see its current Plan.",
     "PLAN_UNCHANGED": "The Account is already on this Plan and Course.",
     "ACCOUNT_UNLIMITED": "An unlimited Admin Account has no Live answer cap to raise.",
-    "LIVE_ANSWERS_UNLIMITED": "This Plan has no Live answer cap, so there is nothing to grant."
+    "LIVE_ANSWERS_UNLIMITED": "This Plan has no Live answer cap, so there is nothing to grant.",
+    "PRICE_INVALID": "Enter an amount in SAR, like 49 or 49.50 (at most two decimals).",
+    "PRICE_TOO_HIGH": "The most a Plan can cost is 10,000 SAR.",
+    "PRICE_TOO_LOW": "A paid Plan costs at least 1 SAR.",
+    "COMPARE_PRICE_NOT_ABOVE_PRICE": "The struck-through price must be higher than the Price.",
+    "TERM_END_INVALID": "Choose a date, or clear the field for no end.",
+    "TERM_END_IN_THE_PAST": "The Term end cannot be in the past. Today is allowed.",
+    "TERM_END_SHORTENS_PLANS": "An earlier Term end shortens the Plan of students who hold it. Save again to confirm it.",
+    "BADGE_TOO_LONG": "A badge is at most 40 characters.",
+    "BADGE_BOTH_LANGUAGES": "Write the badge in both Arabic and English, or leave both empty.",
+    "NOTE_TOO_LONG": "A note is at most 500 characters."
+  },
+  "Plans": {
+    "status": {
+      "onSale": "On sale",
+      "offSale": "Not on sale",
+      "featured": "Featured"
+    },
+    "summaryPaid": "Price {price}, VAT included. Term end: {termEnd}.",
+    "summaryFree": "Free of charge. Never sold and never ends.",
+    "noTermEnd": "none",
+    "opens": {
+      "label": "Opens",
+      "free-chapter": "Only each Course's Free chapter",
+      "one-course": "Every Chapter of the Course the student picks, plus the Free chapters",
+      "all-courses": "Every Chapter of every Course"
+    },
+    "liveAnswers": {
+      "label": "Live answers",
+      "unlimited": "Unlimited",
+      "cap": "{cap} per student. {resets, select, yes {Starts again each Period.} other {Covers the whole term.}} {shown, select, yes {The student sees the count.} other {The student does not see the count.}} The tutor warns at {warnAt} left."
+    },
+    "readOnlyNote": "What a Plan opens and its Live answer caps are set in code with the Terms, so they cannot be edited here.",
+    "freeFixed": "The Free Plan is never sold and never ends: only its badge and whether it is featured can change.",
+    "price": {
+      "label": "Price (SAR)",
+      "help": "VAT included. At least 1 SAR."
+    },
+    "comparePrice": {
+      "label": "Struck-through price (SAR)",
+      "help": "Shown crossed out next to the Price. Leave empty for none."
+    },
+    "onSale": {
+      "label": "On sale",
+      "help": "Listed on the pricing pages and available to buy. Students who already hold the Plan keep it."
+    },
+    "termEnd": {
+      "label": "Term end",
+      "help": "The last day the Plan can be held, in Riyadh time. It is shared by every student who holds the Plan. Clear it for a Plan that does not end."
+    },
+    "badge": {
+      "arLabel": "Badge (Arabic)",
+      "enLabel": "Badge (English)",
+      "help": "Shown on the Plan's card. Both languages, up to {max} characters each, or both empty for no badge."
+    },
+    "featured": {
+      "label": "Featured",
+      "help": "Highlights the Plan's card on the pricing pages."
+    },
+    "note": {
+      "label": "Note (optional)",
+      "help": "Why you are changing it. It is kept in the Audit log, up to {max} characters."
+    },
+    "save": "Save changes",
+    "saving": "Saving",
+    "discard": "Discard changes",
+    "saved": "Saved.",
+    "shorter": {
+      "title": "Move the Term end earlier?",
+      "description": "Moving the Term end from {currentEnd} to {newEnd} ends the Plan early for {count, plural, one {# student} other {# students}} who hold it now. Their paid Plan ends on the new date instead, and they return to Free.",
+      "confirm": "Shorten their Plan"
+    }
   },
   "AuditLog": {
     "filters": {
@@ -181,7 +258,8 @@
     "removedAdmin": "Removed Admin",
     "reason": "Reason: {reason}",
     "targetTypes": {
-      "account": "Account"
+      "account": "Account",
+      "plan": "Plan"
     },
     "actions": {
       "account_ban": "Banned an Account",
@@ -198,7 +276,8 @@
       "plan_activate": "Activated a Plan",
       "plan_change": "Changed a Plan",
       "plan_end": "Ended a Plan",
-      "plan_grant_live_answers": "Granted Extra Live answers"
+      "plan_grant_live_answers": "Granted Extra Live answers",
+      "plan_update": "Edited what a Plan sells for"
     },
     "fields": {
       "name": "Name",
@@ -221,7 +300,13 @@
       "enrollmentAdded": "Enrollment added",
       "grantId": "Grant id",
       "amount": "Extra Live answers",
-      "periodStart": "Period start"
+      "periodStart": "Period start",
+      "priceHalalas": "Price (halalas)",
+      "comparePriceHalalas": "Struck-through price (halalas)",
+      "isListed": "On sale",
+      "badge": "Badge",
+      "featured": "Featured",
+      "shortenedStudents": "Students shortened"
     },
     "noChanges": "No recorded changes",
     "empty": {

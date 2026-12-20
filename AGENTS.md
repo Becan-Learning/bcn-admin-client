@@ -149,6 +149,16 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
   (`langfuseSessionUrl`, the room is `ss_<study_session.id>`; Langfuse groups an agent Session's traces by room
   name). Unset or not an http(s) URL: no link. It is read at request time, so it needs no `NEXT_PUBLIC_` prefix.
 
+## Plans page
+
+- `/plans` edits what each Plan sells for (Price, struck-through price, on sale, Term end, badge, featured) over the backend's
+  `GET /api/v1/admin/plans` and `PATCH /api/v1/admin/plans/:planId`, behind `pricing: ["manage"]` (not `plan: manage`). The
+  sidebar entry (`navKeysFor`, `src/lib/nav.ts`) and the route (`notFound()`) both hide it from an Admin without it.
+- Money is typed in SAR and sent as whole halalas, converted on the digits (`src/lib/plans/money.ts`). The edit sends only the
+  changed fields (`planPatch`, `plan-form.ts`). Refusals become keys under `Errors`, on the field they concern; an earlier Term
+  end is a confirmation dialog built from the 409's `shortenedStudents` (`BackendFailure.fields` carries the error body's extra
+  keys). What a Plan opens and its caps are read-only: they are not editable on the backend. See `docs/STATE.md`, "Plans page".
+
 ## Cross-repo contract
 
 `src/lib/auth/access-control.ts` is a **verbatim copy** of the backend's `src/lib/access-control.ts`
