@@ -8,6 +8,7 @@ const coupon: AdminCoupon = {
   percentOff: 25,
   amountOffHalalas: null,
   planIds: ["all-courses", "single-course"],
+  emails: [],
   startsAt: "2026-12-20T21:00:00.000Z",
   endsAt: "2026-12-31T21:00:00.000Z",
   maxUses: 50,

@@ -9,6 +9,7 @@ const coupon = {
   percentOff: 25,
   amountOffHalalas: null,
   planIds: ["all-courses"],
+  emails: [],
   startsAt: null,
   endsAt: "2026-12-31T21:00:00.000Z",
   maxUses: 50,
@@ -38,9 +39,24 @@ describe("the Coupons replies", () => {
     expect(couponsResponseSchema.safeParse({ coupons: [{ ...coupon, state: "paused" }], total: 1, limit: 25, offset: 0 }).success).toBe(false);
   });
 
-  it("drops fields it does not know, such as the email list a later slice adds", () => {
-    const parsed = couponsResponseSchema.parse({ coupons: [{ ...coupon, emails: ["a@b.co"] }], total: 1, limit: 25, offset: 0 });
-    expect(parsed.coupons[0]).not.toHaveProperty("emails");
+  it("reads the email list with each address's send time", () => {
+    const emails = [
+      { email: "a@b.co", lastSentAt: "2026-12-20T10:00:00.000Z" },
+      { email: "c@d.co", lastSentAt: null },
+    ];
+    const parsed = couponsResponseSchema.parse({ coupons: [{ ...coupon, emails }], total: 1, limit: 25, offset: 0 });
+    expect(parsed.coupons[0]!.emails).toEqual(emails);
+  });
+
+  it("refuses a Coupon with no email list, which the backend always sends", () => {
+    const without: Partial<typeof coupon> = { ...coupon };
+    delete without.emails;
+    expect(couponsResponseSchema.safeParse({ coupons: [without], total: 1, limit: 25, offset: 0 }).success).toBe(false);
+  });
+
+  it("drops fields it does not know", () => {
+    const parsed = couponsResponseSchema.parse({ coupons: [{ ...coupon, extra: 1 }], total: 1, limit: 25, offset: 0 });
+    expect(parsed.coupons[0]).not.toHaveProperty("extra");
   });
 });
 

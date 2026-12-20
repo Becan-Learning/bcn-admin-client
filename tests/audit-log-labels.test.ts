@@ -27,7 +27,7 @@ describe("action labels", () => {
   });
 
   it("knows the Plan actions", () => {
-    for (const action of ["plan.activate", "plan.change", "plan.end", "plan.grant-live-answers", "plan.update", "coupon.create", "coupon.update"]) {
+    for (const action of ["plan.activate", "plan.change", "plan.end", "plan.grant-live-answers", "plan.update", "coupon.create", "coupon.update", "coupon.set-emails", "coupon.send"]) {
       expect(isAuditAction(action), action).toBe(true);
     }
   });

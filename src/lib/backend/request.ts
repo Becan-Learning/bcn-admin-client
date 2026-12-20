@@ -3,7 +3,9 @@
 import type { ZodType } from "zod";
 
 // A change gets longer than a read: cut off early, the Admin cannot tell whether it happened.
-export const TIMEOUT_MS = { read: 10_000, write: 20_000 } as const;
+// `send` is for a call the backend answers only after it has done a long job one item at a time (emailing
+// a Coupon's list: up to 200 addresses, one after another).
+export const TIMEOUT_MS = { read: 10_000, write: 20_000, send: 180_000 } as const;
 
 export type BackendFailure =
   // No reply, or none in time.

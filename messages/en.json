@@ -192,7 +192,10 @@
     "COUPON_AMOUNT_RANGE": "A fixed discount is from 0.01 to 10,000 SAR.",
     "COUPON_PLANS_REQUIRED": "Choose at least one Plan.",
     "COUPON_MAX_USES_INVALID": "Total uses is a whole number from 1 to 1,000,000, or empty for no limit.",
-    "COUPON_PLAN_NOT_PAID": "A Coupon applies only to paid Plans. Reload the page to refresh the list."
+    "COUPON_PLAN_NOT_PAID": "A Coupon applies only to paid Plans. Reload the page to refresh the list.",
+    "COUPON_HAS_NO_EMAILS": "This Coupon has no emails. Reload the page to see its current list.",
+    "COUPON_NOT_SENDABLE": "A stopped or ended Coupon cannot be sent, because its code would not work. Reload the page to see its state.",
+    "COUPON_SEND_UNCONFIRMED": "No answer came back in time, so some emails may have gone out. Reload the page and check each address's sent time before sending again."
   },
   "Plans": {
     "status": {
@@ -383,7 +386,9 @@
       "plan_grant_live_answers": "Granted Extra Live answers",
       "plan_update": "Edited what a Plan sells for",
       "coupon_create": "Created a Coupon",
-      "coupon_update": "Edited a Coupon"
+      "coupon_update": "Edited a Coupon",
+      "coupon_set_emails": "Changed a Coupon's email list",
+      "coupon_send": "Emailed a Coupon's code"
     },
     "fields": {
       "name": "Name",
@@ -421,7 +426,12 @@
       "endsAt": "Ends",
       "maxUses": "Total uses",
       "note": "Note",
-      "stoppedAt": "Stopped"
+      "stoppedAt": "Stopped",
+      "emailCount": "Emails on the list",
+      "onlyUnsent": "Only those not yet sent to",
+      "attempted": "Emails attempted",
+      "sent": "Emails sent",
+      "failed": "Emails failed"
     },
     "noChanges": "No recorded changes",
     "empty": {
@@ -996,6 +1006,59 @@
       "created": "Created",
       "stoppedAt": "Stopped"
     },
+    "emails": {
+      "title": "Emails",
+      "description": "Give the code to named people. Anyone on the list gets it by email, and only an Account with that verified email can use it.",
+      "anyoneNotice": "This list is empty, so anyone with the code can use this Coupon. Once you save an email, it works only for Accounts whose verified email is on the list.",
+      "listedNotice": "Only an Account whose verified email is on this list can use this Coupon. Everyone else is refused, even with the code.",
+      "addLabel": "Add emails",
+      "addHelp": "Paste as many as you like: one per line, or separated by commas, semicolons or spaces. They are saved in lowercase, each once. Up to {max} in all.",
+      "addButton": "Add to list",
+      "invalid": "{count, plural, one {This is not an email address} other {These are not email addresses}}: {names}{more, plural, =0 {} other { and # more}}. Nothing was added. Fix {count, plural, one {it} other {them}} and try again.",
+      "tooMany": "That makes {count} emails, and a Coupon holds at most {max}. Nothing was added.",
+      "listTitle": "On the list ({count})",
+      "empty": "No emails on the list.",
+      "columnEmail": "Email",
+      "columnSent": "Last sent",
+      "notSent": "Not sent yet",
+      "notSaved": "Not saved yet",
+      "remove": "Remove {email}",
+      "clear": "Remove all",
+      "unsavedNotice": "You have changes that are not saved. Sending is not available until you save them.",
+      "save": "Save list",
+      "saving": "Saving",
+      "saved": "The list is saved.",
+      "revert": "Discard changes",
+      "saveDialog": {
+        "firstTitle": "Limit this Coupon to the list?",
+        "firstDescription": "Right now anyone with {code} can use it. After this, only Accounts whose verified email is on the list can.",
+        "clearTitle": "Open this Coupon to anyone?",
+        "clearDescription": "With the list empty, anyone with {code} can use it again, not only the people you gave it to.",
+        "firstConfirm": "Save list",
+        "clearConfirm": "Empty the list"
+      },
+      "send": {
+        "title": "Send by email",
+        "description": "Each address gets one email in Arabic and English with the code, the discount and the link. Emails are sent one at a time.",
+        "all": "Send to everyone ({count})",
+        "unsent": "Send to those not yet sent to ({count})",
+        "nothingUnsent": "Every address on the list has been sent to.",
+        "stopped": "A stopped Coupon cannot be sent: its code would not work. Restart it first.",
+        "ended": "An ended Coupon cannot be sent: its code would not work. Move its end date later first.",
+        "unsaved": "Save the list before sending.",
+        "empty": "Add emails to the list to send the code.",
+        "confirmTitleAll": "Send to everyone on the list?",
+        "confirmTitleUnsent": "Send to those not yet sent to?",
+        "confirmDescription": "{count, plural, one {# email} other {# emails}} will go out now with the code {code}.",
+        "confirmResent": "{resent, plural, one {# address was} other {# addresses were}} sent to before and will get the code again.",
+        "confirm": "Send {count, plural, one {# email} other {# emails}}",
+        "sending": "Sending",
+        "working": "Sending {count, plural, one {# email} other {# emails}}, one at a time. This can take a minute or two. Keep this page open and do not press Send again.",
+        "result": "{sent, plural, one {# email} other {# emails}} sent, {failed} failed.",
+        "resultFailed": "A failed address has no sent time. Use \"Send to those not yet sent to\" to try it again.",
+        "resultUnknown": "The emails went out, but the reply could not be read. Reload the page to see each address's sent time."
+      }
+    },
     "stop": {
       "button": "Stop Coupon",
       "title": "Stop this Coupon?",
@@ -1056,9 +1119,6 @@
       "saving": "Saving",
       "discard": "Discard changes",
       "saved": "Saved."
-    },
-    "emails": {
-      "title": "Email list"
     },
     "payments": {
       "title": "Payments",

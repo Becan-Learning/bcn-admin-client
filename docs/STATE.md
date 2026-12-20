@@ -2,7 +2,7 @@
 
 Entry point for anyone (person or agent) picking up admin work. The decisions are in
 [plans/admin-dashboard-v1.md](plans/admin-dashboard-v1.md) and the ADRs it names. Terms follow the backend
-`GLOSSARY.md`. Last updated 2026-12-20 (Coupons pages).
+`GLOSSARY.md`. Last updated 2026-12-20 (Coupons pages, Coupon emails).
 
 **Scope.** This dashboard does Account management and Insights. Milestone 1 is code complete on `dev`. Milestone 2
 ("Catalog and content") was dropped.
@@ -89,7 +89,7 @@ Moyasar's dashboard, so each row shows Moyasar's payment id with a copy button.
 
 Built against the backend's staff Coupon routes (bcn-backend-main #116; workspace ADR 0022 and the spec on workspace #62; admin
 #57). Staff create a Coupon for an influencer or a student group, copy its link to share on WhatsApp, watch its uses and the money
-it brought, and stop it the moment it leaks. The email list and sending a code by email are bcn-admin-client#58, not built.
+it brought, and stop it the moment it leaks. The email list and sending a code by email (bcn-admin-client#58) are under "Coupon emails" below.
 
 - **Permission.** `pricing: ["manage"]`, the Plans page's. `src/lib/auth/access-control.ts` was already identical to the backend's
   (checked with `diff`), so it did not change. `navKeysFor` lists Coupons after Plans only with it; all three routes answer
@@ -99,8 +99,8 @@ it brought, and stop it the moment it leaks. The email list and sending a code b
   (`GET /api/v1/admin/coupons`, `GET /api/v1/admin/coupons/:id?limit&offset`); the Plans for the picker come from the Plans page's
   `fetchAdminPlans`, paid ones only. An id that names no Coupon (404, or 400 for a non-UUID) is `notFound()`.
 - **The Coupon page**, top to bottom: Results (uses "x of max", money collected after discount, state, the backend's `link` with a
-  copy button, created and stopped times, Stop or Restart), the edit form, `CouponEmailsSection` (**the slot for #58**: a file that
-  returns `null`, rendered by the page, like the Account page's sections), and the Coupon's Payments in the Payments page's table
+  copy button, created and stopped times, Stop or Restart), the edit form, `CouponEmailsSection` (the email list and Send, see
+  "Coupon emails" below), and the Coupon's Payments in the Payments page's table
   with its own pager (`?page=`, every status, no filters). Uses count only paid Payments not refunded in full, so the table can
   hold more rows than the Coupon has uses; the card says so.
 - **The form** (`coupon-form.tsx`, client, one component for create and edit). Rules are pure and tested in
@@ -121,11 +121,49 @@ it brought, and stop it the moment it leaks. The email list and sending a code b
   concern (`PLAN_NOT_PAID` has a Coupon's own text, `COUPON_PLAN_NOT_PAID`); `INVALID_REQUEST`, `COUPON_NOT_FOUND`, permission,
   rate limit and network show as an alert on the form (the stop dialog shows its own). Checked before sending: the code,
   percentage, amount, Plans, dates, limit and note, with keys such as `COUPON_CODE_INVALID` and `COUPON_PERCENT_INVALID`.
-- The Audit log labels `coupon.create` and `coupon.update`, the Coupon target type and the fields they record.
+- The Audit log labels `coupon.create`, `coupon.update`, `coupon.set-emails` and `coupon.send`, the Coupon target type and the fields they
+  record (the last two record counts only, never an address).
 - Not checked: a run against the real backend or a look in a browser (no local backend). Tested: the form's rules, the code field,
   the calls with a mocked `fetch` and each refusal's field, the reply schemas and paging, the Riyadh date inputs and the
   navigation rule (`tests/coupons-*.test.ts`, `datetime.test.ts`, `nav.test.ts`, `payments-types.test.ts`); the repo has no DOM
   test setup, so the form and the pages are not rendered in a test.
+
+  test setup, so the form and the pages are not rendered in a test.
+
+### Coupon emails (bcn-admin-client#58, over backend #117)
+
+Staff give a code to named people, some with no Account yet: paste their emails onto the Coupon, save, press Send. Only an Account
+whose **verified** email is on the list can then use the Coupon (the backend decides; an empty list means anyone with the code).
+
+- **Where.** `CouponEmailsSection` (client, `coupon-emails-section.tsx`: notice, paste box, list, Save) and `CouponSendControl`
+  (`coupon-send-control.tsx`). Calls in `src/lib/coupons/coupon-email-actions.ts`: `PUT /api/v1/admin/coupons/:id/emails` (the whole
+  list; `[]` clears it) and `POST .../send` (`{ onlyUnsent }`). The Coupon schema now **requires** `emails: { email, lastSentAt }[]`
+  (the backend always sends it, sorted by address). Rules are pure and tested in `src/lib/coupons/coupon-emails.ts`.
+- **Reading a paste.** Split on lines, tabs, spaces, commas, semicolons and the Arabic comma and semicolon; invisible direction marks
+  are dropped and `<...>`, quotes and parentheses around an address are stripped. Each piece is lowercased and checked with the same
+  `z.email().max(254)` the backend runs; repeats are dropped. **A piece that is not an email is named (up to ten, "and N more") and
+  nothing is added or saved**, so a typo never silently costs a person their discount. More than 200 is refused the same way.
+- **The list is a draft** held in the page: *Add to list* moves the pasted addresses into it, each row has Remove, *Remove all* empties it,
+  *Save list* sends it whole (and also takes whatever is still in the paste box, so pasted text is never lost), *Discard changes* goes
+  back to the saved list. Rows show the last sent time in Riyadh time, "Not sent yet" (never sent, or only failed), or "Not saved yet".
+  An address that stays keeps its time. Saving a list that goes from empty to not empty (or back) asks first, because it changes who the
+  Coupon works for. The page says which of the two it is now ("anyone with the code" or "only Accounts with a verified email on the list").
+- **Send** (`CouponSendControl`) has two buttons, "Send to everyone (N)" and "Send to those not yet sent to (M)", each behind a
+  `ConfirmDialog` that says how many emails will go out (and, for everyone, how many were sent before and get the code again). **It is not
+  offered** for a stopped or ended Coupon (the backend answers 409 `COUPON_NOT_SENDABLE`; a Coupon that has not started yet is sent), with
+  unsaved changes to the list (we do not auto-save: what is sent is what is on screen), or with an empty list. The dialog stays open and
+  locked while the call runs, says it can take a minute or two, and a ref guards a double press. After it: "N emails sent, M failed", a
+  line that a failed address has no sent time so "not yet sent to" retries it, and the table's times from the reply plus `router.refresh()`.
+- **A long request.** The backend sends one address at a time and answers at the end, so up to 200 addresses is one long call.
+  `TIMEOUT_MS.send` is 180 s (`changeFromBrowser` takes an optional timeout), and `next.config.ts` sets `experimental.proxyTimeout` to
+  200 s, because the rewrite proxy otherwise gives up after 30 s. A lost connection or a timeout shows `COUPON_SEND_UNCONFIRMED` ("some
+  emails may have gone out, reload and check each address's sent time before sending again") rather than a plain network error, because
+  nothing is known about what went out.
+- **Refusals** go through `Errors`: `COUPON_HAS_NO_EMAILS`, `COUPON_NOT_SENDABLE`, `COUPON_NOT_FOUND`, `INVALID_REQUEST`, permission, rate limit.
+- **Not checked:** a run against a live backend or in a browser (no local backend), and the proxy timeout against a real long send.
+  Tested: the paste parsing and checking, the empty/listed rule, what a send offers and counts, both calls and their refusals with a mocked
+  `fetch` (including the long timeout), the schema, the message wording (`tests/coupons-emails.test.ts`, `coupons-email-actions.test.ts`,
+  `coupons-types.test.ts`). The section is not rendered in a test (no DOM setup).
 
 ## Archived Institutions and Courses
 

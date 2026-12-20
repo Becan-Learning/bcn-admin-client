@@ -7,6 +7,14 @@ import { adminPaymentsResponseSchema } from "@/lib/payments/types";
 export const COUPON_STATES = ["active", "scheduled", "used_up", "ended", "stopped"] as const;
 export type CouponState = (typeof COUPON_STATES)[number];
 
+// An address a Coupon is tied to: lowercase, with the time the code was last emailed to it (null: never,
+// or only failed sends).
+export const couponEmailSchema = z.object({
+  email: z.string().min(1),
+  lastSentAt: z.string().nullable(),
+});
+export type CouponEmail = z.infer<typeof couponEmailSchema>;
+
 export const adminCouponSchema = z.object({
   id: z.string().min(1),
   code: z.string().min(1),
@@ -14,6 +22,8 @@ export const adminCouponSchema = z.object({
   percentOff: z.number().int().nullable(),
   amountOffHalalas: z.number().int().nullable(),
   planIds: z.array(z.string()),
+  // The list the Coupon is tied to, sorted by address. Empty means anyone with the code.
+  emails: z.array(couponEmailSchema),
   startsAt: z.string().nullable(),
   endsAt: z.string().nullable(),
   maxUses: z.number().int().nullable(),
@@ -42,6 +52,14 @@ export type CouponDetailResponse = z.infer<typeof couponDetailResponseSchema>;
 
 // The reply of a create (201) and of an edit (200).
 export const couponWriteResponseSchema = z.object({ coupon: adminCouponSchema });
+
+// The reply of a send: the Coupon with its new send times, and how many addresses the email service accepted
+// and how many it did not.
+export const couponSendResponseSchema = z.object({
+  coupon: adminCouponSchema,
+  sent: z.number().int().nonnegative(),
+  failed: z.number().int().nonnegative(),
+});
 
 // The fields of the form, by name: where a refusal is shown. `discount` stands for the percentage or the
 // amount, whichever is chosen.
