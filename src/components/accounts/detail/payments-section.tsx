@@ -69,7 +69,11 @@ async function PaymentsData({ accountId, searchParams }: { accountId: string; se
         ) : payments.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("pastEnd")}</p>
         ) : (
-          <PaymentsTable payments={payments} showStudent={false} />
+          <PaymentsTable
+            payments={payments}
+            showStudent={false}
+            linkCoupons={roleHasPermission(session?.user.role, { pricing: ["manage"] })}
+          />
         )}
         {total > 0 ? (
           <PaymentsPagination

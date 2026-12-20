@@ -27,7 +27,7 @@ describe("action labels", () => {
   });
 
   it("knows the Plan actions", () => {
-    for (const action of ["plan.activate", "plan.change", "plan.end", "plan.grant-live-answers", "plan.update"]) {
+    for (const action of ["plan.activate", "plan.change", "plan.end", "plan.grant-live-answers", "plan.update", "coupon.create", "coupon.update"]) {
       expect(isAuditAction(action), action).toBe(true);
     }
   });
@@ -49,16 +49,17 @@ describe("field and target type labels", () => {
   it("labels the fields the backend records", () => {
     expect(fieldLabelKey("banReason")).toBe("banReason");
     expect(fieldLabelKey("sessionCount")).toBe("sessionCount");
-    for (const field of ["planId", "courseId", "termEndsOn", "amount", "enrollmentAdded", "priceHalalas", "comparePriceHalalas", "isListed", "badge", "featured", "shortenedStudents"]) {
+    for (const field of ["planId", "courseId", "termEndsOn", "amount", "enrollmentAdded", "priceHalalas", "comparePriceHalalas", "isListed", "badge", "featured", "shortenedStudents", "code", "percentOff", "amountOffHalalas", "planIds", "startsAt", "endsAt", "maxUses", "note", "stoppedAt"]) {
       expect(fieldLabelKey(field), field).toBe(field);
     }
     expect(fieldLabelKey("passwordHash")).toBeNull();
     expect(fieldLabelKey("constructor")).toBeNull();
   });
 
-  it("labels the Account and Plan target types", () => {
+  it("labels the Account, Plan and Coupon target types", () => {
     expect(targetTypeLabelKey("account")).toBe("account");
     expect(targetTypeLabelKey("plan")).toBe("plan");
+    expect(targetTypeLabelKey("coupon")).toBe("coupon");
     expect(targetTypeLabelKey("course")).toBeNull();
   });
 });

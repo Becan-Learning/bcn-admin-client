@@ -1,8 +1,7 @@
 import { z } from "zod";
 
 // The body of `GET /api/v1/admin/payments` and `GET /api/v1/admin/accounts/:accountId/payments`
-// (backend AGENTS.md, "Admin Payments"). Money is in halalas. Unknown fields are dropped: the Coupon
-// code and discount arrive with the Coupons slice and are not read here yet.
+// (backend AGENTS.md, "Admin Payments"). Money is in halalas.
 const localized = z.object({ ar: z.string(), en: z.string() });
 
 export const PAYMENT_STATUSES = ["pending", "paid", "failed", "needs_review", "refunded"] as const;
@@ -31,6 +30,9 @@ export const adminPaymentSchema = z.object({
     .nullable(),
   // The Price before any discount; `amountHalalas` is what Moyasar charged.
   priceHalalas: z.number().int().nonnegative(),
+  // The Coupon applied and its code then, with what it took off (0 without one).
+  coupon: z.object({ id: z.string().min(1), code: z.string().min(1) }).nullable(),
+  discountHalalas: z.number().int().nonnegative(),
   amountHalalas: z.number().int().nonnegative(),
   currency: z.string(),
   refundedHalalas: z.number().int().nonnegative(),

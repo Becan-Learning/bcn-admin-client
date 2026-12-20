@@ -10,6 +10,7 @@ export function PaymentsPagination({
   to,
   total,
   hrefFor,
+  ariaLabel,
 }: {
   page: number;
   pages: number;
@@ -17,11 +18,13 @@ export function PaymentsPagination({
   to: number;
   total: number;
   hrefFor: (page: number) => string;
+  // Names the pager for another list that reuses it; the Payments' own label otherwise.
+  ariaLabel?: string;
 }) {
   const t = useTranslations("Payments.pagination");
   return (
     <nav
-      aria-label={t("label")}
+      aria-label={ariaLabel ?? t("label")}
       className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground"
     >
       <span>{t("summary", { from, to, total })}</span>
