@@ -13,11 +13,12 @@ export async function readFromBrowser<T>(
 
 export function changeFromBrowser(
   path: string,
-  method: "POST" | "PUT" | "DELETE",
+  method: "POST" | "PUT" | "PATCH" | "DELETE",
   body?: object,
+  timeoutMs: number = TIMEOUT_MS.write,
 ): Promise<BackendReply> {
   const json = body
     ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }
     : undefined;
-  return sendRequest(path, { method, ...json }, TIMEOUT_MS.write);
+  return sendRequest(path, { method, ...json }, timeoutMs);
 }

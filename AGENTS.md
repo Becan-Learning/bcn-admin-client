@@ -149,6 +149,28 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
   (`langfuseSessionUrl`, the room is `ss_<study_session.id>`; Langfuse groups an agent Session's traces by room
   name). Unset or not an http(s) URL: no link. It is read at request time, so it needs no `NEXT_PUBLIC_` prefix.
 
+## Plans page
+
+- `/plans` edits what each Plan sells for (Price, struck-through price, on sale, Term end, badge, featured) over the backend's
+  `GET /api/v1/admin/plans` and `PATCH /api/v1/admin/plans/:planId`, behind `pricing: ["manage"]` (not `plan: manage`). The
+  sidebar entry (`navKeysFor`, `src/lib/nav.ts`) and the route (`notFound()`) both hide it from an Admin without it.
+- Money is typed in SAR and sent as whole halalas, converted on the digits (`src/lib/plans/money.ts`). The edit sends only the
+  changed fields (`planPatch`, `plan-form.ts`). Refusals become keys under `Errors`, on the field they concern; an earlier Term
+  end is a confirmation dialog built from the 409's `shortenedStudents` (`BackendFailure.fields` carries the error body's extra
+  keys). What a Plan opens and its caps are read-only: they are not editable on the backend. See `docs/STATE.md`, "Plans page".
+
+## Coupons pages
+
+- `/coupons`, `/coupons/new` and `/coupons/[id]` manage Coupons over the backend's `/api/v1/admin/coupons` routes, behind
+  `pricing: ["manage"]` like Plans (sidebar entry and `notFound()` on each route). One `CouponForm` creates and edits; its pure
+  rules are `src/lib/coupons/coupon-form.ts`. The code field lowercases and keeps only English letters and digits
+  (`normalizeCodeInput`) and is read-only after creation; money is typed in SAR and sent as halalas; dates are Riyadh time in
+  `datetime-local` inputs (`fromRiyadhInput`, `toRiyadhInput`). Once a Coupon has a use, its discount and Plans are read-only.
+  Refusals land on their field through `coupon-actions.ts`. `CouponEmailsSection` edits the Coupon's email list (a draft
+  saved whole with `PUT .../emails`; a pasted address that is not an email is named and nothing is added; rules in
+  `src/lib/coupons/coupon-emails.ts`) and `CouponSendControl` emails the code to everyone or to those not yet sent to
+  (`POST .../send`, one long request: `TIMEOUT_MS.send` and `experimental.proxyTimeout` in `next.config.ts`). The Payments table has Coupon and Discount columns. See `docs/STATE.md`, "Coupons pages".
+
 ## Cross-repo contract
 
 `src/lib/auth/access-control.ts` is a **verbatim copy** of the backend's `src/lib/access-control.ts`

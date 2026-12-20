@@ -30,9 +30,12 @@
     "label": "Navigation",
     "insights": "Insights",
     "accounts": "Accounts",
+    "payments": "Payments",
+    "plans": "Plans",
     "auditLog": "Audit log",
     "myAccount": "My account",
-    "toggleSidebar": "Toggle sidebar"
+    "toggleSidebar": "Toggle sidebar",
+    "coupons": "Coupons"
   },
   "Header": {
     "signedInAs": "Signed in as {name}",
@@ -51,6 +54,15 @@
       "title": "Accounts",
       "description": "Find any Account by name, email or phone, then open it."
     },
+    "payments": {
+      "title": "Payments",
+      "description": "Every payment students made, newest first. Refund the ones that need review in Moyasar's dashboard."
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "What each Plan sells for: Price, sale, Term end and badge. A change applies to the next purchase only.",
+      "loadFailed": "Could not load the Plans"
+    },
     "auditLog": {
       "title": "Audit log",
       "description": "Every Admin action: who, what and when."
@@ -58,6 +70,14 @@
     "myAccount": {
       "title": "My account",
       "description": "Your profile, two-factor and Device sessions."
+    },
+    "coupons": {
+      "title": "Coupons",
+      "description": "Discount codes for influencers and student groups: create one, share its link, watch what it brings, and stop it if it leaks."
+    },
+    "couponNew": {
+      "title": "New Coupon",
+      "description": "The code cannot change once it is created, and it is in every link you share."
     }
   },
   "SignIn": {
@@ -144,14 +164,177 @@
     "ADMIN_SELF_TARGET": "You cannot do this to your own Account.",
     "INVALID_REQUEST": "Check the values and try again.",
     "PLAN_NOT_FOUND": "This Plan no longer exists. Reload the page to refresh the list.",
-    "PLAN_NOT_PAID": "The Free Plan cannot be activated. To return an Account to Free, end its paid Plan.",
+    "PLAN_NOT_PAID": "The Free Plan cannot be activated, and it has no Price, sale or Term end to edit. To return an Account to Free, end its paid Plan.",
     "PLAN_NOT_AVAILABLE": "This Plan is not on sale: it is unlisted or past its Term end. Reload the page to refresh the list.",
     "COURSE_REQUIRED": "Single course needs a Course. Choose one.",
     "COURSE_NOT_ALLOWED": "This Plan takes no Course. Remove the Course and try again.",
     "NOT_ON_PAID_PLAN": "This Account is not on a paid Plan. Reload the page to see its current Plan.",
     "PLAN_UNCHANGED": "The Account is already on this Plan and Course.",
     "ACCOUNT_UNLIMITED": "An unlimited Admin Account has no Live answer cap to raise.",
-    "LIVE_ANSWERS_UNLIMITED": "This Plan has no Live answer cap, so there is nothing to grant."
+    "LIVE_ANSWERS_UNLIMITED": "This Plan has no Live answer cap, so there is nothing to grant.",
+    "PRICE_INVALID": "Enter an amount in SAR, like 49 or 49.50 (at most two decimals).",
+    "PRICE_TOO_HIGH": "The most a Plan can cost is 10,000 SAR.",
+    "PRICE_TOO_LOW": "A paid Plan costs at least 1 SAR.",
+    "COMPARE_PRICE_NOT_ABOVE_PRICE": "The struck-through price must be higher than the Price.",
+    "TERM_END_INVALID": "Choose a date, or clear the field for no end.",
+    "TERM_END_IN_THE_PAST": "The Term end cannot be in the past. Today is allowed.",
+    "TERM_END_SHORTENS_PLANS": "An earlier Term end shortens the Plan of students who hold it. Save again to confirm it.",
+    "BADGE_TOO_LONG": "A badge is at most 40 characters.",
+    "BADGE_BOTH_LANGUAGES": "Write the badge in both Arabic and English, or leave both empty.",
+    "NOTE_TOO_LONG": "A note is at most 500 characters.",
+    "COUPON_NOT_FOUND": "This Coupon no longer exists. Go back to the list and open it again.",
+    "COUPON_CODE_TAKEN": "Another Coupon already uses this code, a stopped one included. Choose a different code.",
+    "COUPON_IN_USE": "This Coupon was just used, so its discount and Plans can no longer change. Reload the page to see its uses.",
+    "COUPON_DATES_INVALID": "The end must be after the start.",
+    "COUPON_DATE_INVALID": "Choose a date and time, or clear the field.",
+    "COUPON_CODE_INVALID": "A code is 3 to 32 English letters or digits.",
+    "COUPON_PERCENT_INVALID": "Enter a whole percentage from 1 to 100.",
+    "COUPON_AMOUNT_RANGE": "A fixed discount is from 0.01 to 10,000 SAR.",
+    "COUPON_PLANS_REQUIRED": "Choose at least one Plan.",
+    "COUPON_MAX_USES_INVALID": "Total uses is a whole number from 1 to 1,000,000, or empty for no limit.",
+    "COUPON_PLAN_NOT_PAID": "A Coupon applies only to paid Plans. Reload the page to refresh the list.",
+    "COUPON_HAS_NO_EMAILS": "This Coupon has no emails. Reload the page to see its current list.",
+    "COUPON_NOT_SENDABLE": "A stopped or ended Coupon cannot be sent, because its code would not work. Reload the page to see its state.",
+    "COUPON_SEND_UNCONFIRMED": "No answer came back in time, so some emails may have gone out. Reload the page and check each address's sent time before sending again."
+  },
+  "Plans": {
+    "status": {
+      "onSale": "On sale",
+      "offSale": "Not on sale",
+      "featured": "Featured"
+    },
+    "summaryPaid": "Price {price}, VAT included. Term end: {termEnd}.",
+    "summaryFree": "Free of charge. Never sold and never ends.",
+    "noTermEnd": "none",
+    "opens": {
+      "label": "Opens",
+      "free-chapter": "Only each Course's Free chapter",
+      "one-course": "Every Chapter of the Course the student picks, plus the Free chapters",
+      "all-courses": "Every Chapter of every Course"
+    },
+    "liveAnswers": {
+      "label": "Live answers",
+      "unlimited": "Unlimited",
+      "cap": "{cap} per student. {resets, select, yes {Starts again each Period.} other {Covers the whole term.}} {shown, select, yes {The student sees the count.} other {The student does not see the count.}} The tutor warns at {warnAt} left."
+    },
+    "readOnlyNote": "What a Plan opens and its Live answer caps are set in code with the Terms, so they cannot be edited here.",
+    "freeFixed": "The Free Plan is never sold and never ends: only its badge and whether it is featured can change.",
+    "price": {
+      "label": "Price (SAR)",
+      "help": "VAT included. At least 1 SAR."
+    },
+    "comparePrice": {
+      "label": "Struck-through price (SAR)",
+      "help": "Shown crossed out next to the Price. Leave empty for none."
+    },
+    "onSale": {
+      "label": "On sale",
+      "help": "Listed on the pricing pages and available to buy. Students who already hold the Plan keep it."
+    },
+    "termEnd": {
+      "label": "Term end",
+      "help": "The last day the Plan can be held, in Riyadh time. It is shared by every student who holds the Plan. Clear it for a Plan that does not end."
+    },
+    "badge": {
+      "arLabel": "Badge (Arabic)",
+      "enLabel": "Badge (English)",
+      "help": "Shown on the Plan's card. Both languages, up to {max} characters each, or both empty for no badge."
+    },
+    "featured": {
+      "label": "Featured",
+      "help": "Highlights the Plan's card on the pricing pages."
+    },
+    "note": {
+      "label": "Note (optional)",
+      "help": "Why you are changing it. It is kept in the Audit log, up to {max} characters."
+    },
+    "save": "Save changes",
+    "saving": "Saving",
+    "discard": "Discard changes",
+    "saved": "Saved.",
+    "shorter": {
+      "title": "Move the Term end earlier?",
+      "description": "Moving the Term end from {currentEnd} to {newEnd} ends the Plan early for {count, plural, one {# student} other {# students}} who hold it now. Their paid Plan ends on the new date instead, and they return to Free.",
+      "confirm": "Shorten their Plan"
+    }
+  },
+  "Payments": {
+    "loadFailed": "Could not load the Payments",
+    "emptyTitle": "No Payments yet",
+    "emptyDescription": "A Payment appears here as soon as a student starts paying.",
+    "noMatchesTitle": "No Payments match",
+    "noMatchesDescription": "Try another status, or clear the filters.",
+    "pastEndTitle": "This page is past the last Payment",
+    "pastEndDescription": "There are fewer Payments than this page number needs.",
+    "columns": {
+      "date": "Date",
+      "student": "Student",
+      "purchase": "Plan and Course",
+      "price": "Price",
+      "coupon": "Coupon",
+      "discount": "Discount",
+      "charged": "Charged",
+      "refund": "Refund",
+      "status": "Status",
+      "moyasarId": "Moyasar payment id"
+    },
+    "paidAt": "Paid",
+    "removedAccount": "Removed Account",
+    "kinds": {
+      "purchase": "Purchase",
+      "upgrade": "Upgrade"
+    },
+    "upgradedFrom": "Upgraded from {plan}",
+    "upgradedFromCourse": "Upgraded from {plan} ({course})",
+    "methods": {
+      "creditcard": "Card",
+      "applepay": "Apple Pay",
+      "stcpay": "STC Pay"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "paid": "Paid",
+      "failed": "Failed",
+      "needs_review": "Needs review",
+      "refunded": "Refunded"
+    },
+    "reviewReasons": {
+      "already_covered": "Paid, but the student already had this Plan (for example paid twice). Nothing was opened: refund it in Moyasar.",
+      "plan_not_available": "Paid, but the Plan was no longer on sale. Nothing was opened: refund it in Moyasar.",
+      "account_removed": "Paid, but the Account was removed. Nothing was opened: refund it in Moyasar.",
+      "plan_changed": "Paid for an Upgrade, but the student no longer held the one-Course Plan. Nothing was opened: refund it in Moyasar."
+    },
+    "failureReason": "Reason:",
+    "noRefund": "None",
+    "refundedFully": "{amount} refunded",
+    "refundedPartly": "{amount} refunded (part)",
+    "refundEffects": {
+      "plan_taken_back": "Plan taken back",
+      "plan_unchanged": "Plan left unchanged",
+      "partial": "Plan left unchanged"
+    },
+    "copyMoyasarId": "Copy Moyasar payment id",
+    "noMoyasarId": "None yet",
+    "filters": {
+      "statusLabel": "Status",
+      "allStatuses": "All statuses",
+      "reviewLabel": "Needs review",
+      "allReview": "Any review state",
+      "needsReview": "Needs review: refund these",
+      "notNeedsReview": "Everything else",
+      "clear": "Clear filters"
+    },
+    "pagination": {
+      "label": "Payments pages",
+      "summary": "Showing {from} to {to} of {total}",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next",
+      "first": "Go to the first page"
+    },
+    "noCoupon": "None",
+    "noDiscount": "None",
+    "discountOff": "{amount} off"
   },
   "AuditLog": {
     "filters": {
@@ -181,7 +364,9 @@
     "removedAdmin": "Removed Admin",
     "reason": "Reason: {reason}",
     "targetTypes": {
-      "account": "Account"
+      "account": "Account",
+      "plan": "Plan",
+      "coupon": "Coupon"
     },
     "actions": {
       "account_ban": "Banned an Account",
@@ -198,7 +383,12 @@
       "plan_activate": "Activated a Plan",
       "plan_change": "Changed a Plan",
       "plan_end": "Ended a Plan",
-      "plan_grant_live_answers": "Granted Extra Live answers"
+      "plan_grant_live_answers": "Granted Extra Live answers",
+      "plan_update": "Edited what a Plan sells for",
+      "coupon_create": "Created a Coupon",
+      "coupon_update": "Edited a Coupon",
+      "coupon_set_emails": "Changed a Coupon's email list",
+      "coupon_send": "Emailed a Coupon's code"
     },
     "fields": {
       "name": "Name",
@@ -221,7 +411,27 @@
       "enrollmentAdded": "Enrollment added",
       "grantId": "Grant id",
       "amount": "Extra Live answers",
-      "periodStart": "Period start"
+      "periodStart": "Period start",
+      "priceHalalas": "Price (halalas)",
+      "comparePriceHalalas": "Struck-through price (halalas)",
+      "isListed": "On sale",
+      "badge": "Badge",
+      "featured": "Featured",
+      "shortenedStudents": "Students shortened",
+      "code": "Code",
+      "percentOff": "Percent off",
+      "amountOffHalalas": "Amount off (halalas)",
+      "planIds": "Plans",
+      "startsAt": "Starts",
+      "endsAt": "Ends",
+      "maxUses": "Total uses",
+      "note": "Note",
+      "stoppedAt": "Stopped",
+      "emailCount": "Emails on the list",
+      "onlyUnsent": "Only those not yet sent to",
+      "attempted": "Emails attempted",
+      "sent": "Emails sent",
+      "failed": "Emails failed"
     },
     "noChanges": "No recorded changes",
     "empty": {
@@ -519,6 +729,15 @@
       "previous": "Previous",
       "next": "Next"
     },
+    "payments": {
+      "title": "Payments",
+      "description": "Every payment this Account made, newest first.",
+      "loading": "Loading Payments",
+      "loadFailed": "Could not load Payments",
+      "emptyTitle": "No Payments",
+      "emptyDescription": "This Account has not paid for anything.",
+      "pastEnd": "This page is past the last Payment."
+    },
     "profile": {
       "title": "Profile",
       "description": "Fix a Student's details. The same checks as sign-up apply.",
@@ -737,6 +956,176 @@
       "bandsTitle": "Share of the cap used",
       "bandsDescription": "Students by how much of their Live answer cap they have used. The cap includes any Extra Live answers they were granted. An unlimited Plan has no bands.",
       "empty": "There are no Plans."
+    }
+  },
+  "Coupons": {
+    "loadFailed": "Could not load the Coupons",
+    "emptyTitle": "No Coupons yet",
+    "emptyDescription": "Create one to get a link you can share.",
+    "pastEndTitle": "This page is past the last Coupon",
+    "pastEndDescription": "There are fewer Coupons than this page number needs.",
+    "create": "New Coupon",
+    "backToList": "All Coupons",
+    "noLimit": "No limit",
+    "none": "None",
+    "usesOf": "{uses} of {max}",
+    "percentOff": "{percent}% off",
+    "amountOff": "{amount} off",
+    "columns": {
+      "code": "Code",
+      "discount": "Discount",
+      "plans": "Plans",
+      "state": "State",
+      "uses": "Uses",
+      "collected": "Collected",
+      "dates": "Starts and ends",
+      "link": "Link"
+    },
+    "datesStarts": "Starts",
+    "datesEnds": "Ends",
+    "states": {
+      "active": "Active",
+      "scheduled": "Scheduled",
+      "used_up": "Used up",
+      "ended": "Ended",
+      "stopped": "Stopped"
+    },
+    "copyLink": "Copy link",
+    "copyLinkFor": "Copy the link of {code}",
+    "pagination": {
+      "label": "Coupons pages",
+      "first": "Go to the first page"
+    },
+    "results": {
+      "title": "Results",
+      "description": "Counted from paid Payments. A Payment refunded in full gives its use back.",
+      "uses": "Uses",
+      "collected": "Collected after discount",
+      "state": "State",
+      "link": "Link to share",
+      "created": "Created",
+      "stoppedAt": "Stopped"
+    },
+    "emails": {
+      "title": "Emails",
+      "description": "Give the code to named people. Anyone on the list gets it by email, and only an Account with that verified email can use it.",
+      "anyoneNotice": "This list is empty, so anyone with the code can use this Coupon. Once you save an email, it works only for Accounts whose verified email is on the list.",
+      "listedNotice": "Only an Account whose verified email is on this list can use this Coupon. Everyone else is refused, even with the code.",
+      "addLabel": "Add emails",
+      "addHelp": "Paste as many as you like: one per line, or separated by commas, semicolons or spaces. They are saved in lowercase, each once. Up to {max} in all.",
+      "addButton": "Add to list",
+      "invalid": "{count, plural, one {This is not an email address} other {These are not email addresses}}: {names}{more, plural, =0 {} other { and # more}}. Nothing was added. Fix {count, plural, one {it} other {them}} and try again.",
+      "tooMany": "That makes {count} emails, and a Coupon holds at most {max}. Nothing was added.",
+      "listTitle": "On the list ({count})",
+      "empty": "No emails on the list.",
+      "columnEmail": "Email",
+      "columnSent": "Last sent",
+      "notSent": "Not sent yet",
+      "notSaved": "Not saved yet",
+      "remove": "Remove {email}",
+      "clear": "Remove all",
+      "unsavedNotice": "You have changes that are not saved. Sending is not available until you save them.",
+      "save": "Save list",
+      "saving": "Saving",
+      "saved": "The list is saved.",
+      "revert": "Discard changes",
+      "saveDialog": {
+        "firstTitle": "Limit this Coupon to the list?",
+        "firstDescription": "Right now anyone with {code} can use it. After this, only Accounts whose verified email is on the list can.",
+        "clearTitle": "Open this Coupon to anyone?",
+        "clearDescription": "With the list empty, anyone with {code} can use it again, not only the people you gave it to.",
+        "firstConfirm": "Save list",
+        "clearConfirm": "Empty the list"
+      },
+      "send": {
+        "title": "Send by email",
+        "description": "Each address gets one email in Arabic and English with the code, the discount and the link. Emails are sent one at a time.",
+        "all": "Send to everyone ({count})",
+        "unsent": "Send to those not yet sent to ({count})",
+        "nothingUnsent": "Every address on the list has been sent to.",
+        "stopped": "A stopped Coupon cannot be sent: its code would not work. Restart it first.",
+        "ended": "An ended Coupon cannot be sent: its code would not work. Move its end date later first.",
+        "unsaved": "Save the list before sending.",
+        "empty": "Add emails to the list to send the code.",
+        "confirmTitleAll": "Send to everyone on the list?",
+        "confirmTitleUnsent": "Send to those not yet sent to?",
+        "confirmDescription": "{count, plural, one {# email} other {# emails}} will go out now with the code {code}.",
+        "confirmResent": "{resent, plural, one {# address was} other {# addresses were}} sent to before and will get the code again.",
+        "confirm": "Send {count, plural, one {# email} other {# emails}}",
+        "sending": "Sending",
+        "working": "Sending {count, plural, one {# email} other {# emails}}, one at a time. This can take a minute or two. Keep this page open and do not press Send again.",
+        "result": "{sent, plural, one {# email} other {# emails}} sent, {failed} failed.",
+        "resultFailed": "A failed address has no sent time. Use \"Send to those not yet sent to\" to try it again.",
+        "resultUnknown": "The emails went out, but the reply could not be read. Reload the page to see each address's sent time."
+      }
+    },
+    "stop": {
+      "button": "Stop Coupon",
+      "title": "Stop this Coupon?",
+      "description": "Students can no longer use {code}. Payments already started keep their discount. You can restart it later.",
+      "confirm": "Stop Coupon",
+      "stopping": "Stopping",
+      "restartButton": "Restart Coupon",
+      "restartTitle": "Restart this Coupon?",
+      "restartDescription": "{code} works again, inside its dates and total uses.",
+      "restartConfirm": "Restart Coupon",
+      "restarting": "Restarting",
+      "stopped": "Coupon stopped.",
+      "restarted": "Coupon restarted."
+    },
+    "form": {
+      "createTitle": "New Coupon",
+      "editTitle": "Edit Coupon",
+      "editDescription": "Dates, total uses and the note can always change. A Coupon that has a use keeps its discount and Plans.",
+      "code": {
+        "label": "Code",
+        "help": "3 to 32 English letters and digits, lowercase. Anything else you type is dropped. It cannot be changed later.",
+        "fixed": "The code cannot be changed: it is in links already shared."
+      },
+      "discount": {
+        "label": "Discount",
+        "percent": "Percentage",
+        "amount": "Fixed amount",
+        "percentLabel": "Percent off",
+        "percentHelp": "A whole number from 1 to 100. The discount is rounded up to the next halala, so the total rounds down.",
+        "amountLabel": "Amount off (SAR)",
+        "amountHelp": "VAT included, up to 10,000 SAR. The total never goes under 1 SAR: a Plan the discount would take lower is refused for it.",
+        "locked": "This Coupon has {uses, plural, one {# use} other {# uses}}, so its discount and Plans are read-only."
+      },
+      "plans": {
+        "label": "Plans",
+        "help": "Paid Plans the Coupon applies to. A Coupon never applies to an Upgrade.",
+        "loadFailed": "Could not load the Plans"
+      },
+      "startsAt": {
+        "label": "Starts",
+        "help": "Riyadh time. Empty means it works from now."
+      },
+      "endsAt": {
+        "label": "Ends",
+        "help": "Riyadh time. Empty means it never ends."
+      },
+      "maxUses": {
+        "label": "Total uses",
+        "help": "Each student can use a Coupon once. Empty means no limit."
+      },
+      "note": {
+        "label": "Note",
+        "help": "Who the Coupon is for, for staff only. Up to {max} characters."
+      },
+      "create": "Create Coupon",
+      "creating": "Creating",
+      "save": "Save changes",
+      "saving": "Saving",
+      "discard": "Discard changes",
+      "saved": "Saved."
+    },
+    "payments": {
+      "title": "Payments",
+      "description": "Every Payment started with this Coupon, whatever its status, newest first. Only paid ones that were not refunded in full count as uses.",
+      "emptyTitle": "No Payments yet",
+      "emptyDescription": "A Payment appears here as soon as a student starts paying with this Coupon.",
+      "pastEnd": "This page is past the last Payment."
     }
   }
 }

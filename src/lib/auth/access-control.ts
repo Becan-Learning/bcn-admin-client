@@ -12,7 +12,12 @@ export const statements = {
   tutor: ["unlimited"],
   audit: ["read"],
   // Staff activate, change and end an Account's paid Plan and grant it Extra Live answers.
-  plan: ["manage"]
+  plan: ["manage"],
+  // Staff edit what each Plan sells for (Price, struck-through price, on sale, Term end, badge, featured)
+  // and, in a later slice, create and stop Coupons (workspace ADR 0022 and 0023).
+  pricing: ["manage"],
+  // Staff read every Payment: the list of all of them and the list on one Account (workspace ADR 0022).
+  payment: ["read"]
 } as const;
 
 export const ac = createAccessControl(statements);
@@ -29,7 +34,9 @@ export const admin = ac.newRole({
   course: ["create", "read", "update", "delete", "publish"],
   tutor: ["unlimited"],
   audit: ["read"],
-  plan: ["manage"]
+  plan: ["manage"],
+  pricing: ["manage"],
+  payment: ["read"]
 });
 
 // Keyed by the Role names stored on the user row. `user` is the Student Role's stored name.
