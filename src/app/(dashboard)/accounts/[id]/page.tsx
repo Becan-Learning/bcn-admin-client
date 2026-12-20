@@ -8,6 +8,7 @@ import { AlertCircleIcon, ArrowLeftIcon } from "lucide-react";
 import { AccountActionsSection } from "@/components/accounts/detail/actions-section";
 import { AccountHeader } from "@/components/accounts/detail/account-header";
 import { EnrollmentsSection } from "@/components/accounts/detail/enrollments-section";
+import { PaymentsSection } from "@/components/accounts/detail/payments-section";
 import { PlanSection } from "@/components/accounts/detail/plan-section";
 import { ProfileSection } from "@/components/accounts/detail/profile-section";
 import { SessionsSection } from "@/components/accounts/detail/sessions-section";
@@ -89,6 +90,7 @@ async function Detail({
       <AccountActionsSection account={account} />
       <EnrollmentsSection account={account} />
       <PlanSection account={account} />
+      <PaymentsSection account={account} searchParams={searchParams} />
       <SessionsSection account={account} searchParams={searchParams} />
     </>
   );

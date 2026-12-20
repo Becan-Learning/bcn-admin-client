@@ -17,6 +17,9 @@ describe("access-control contract with the backend", () => {
           "delete",
           "publish",
         ],
+        "payment": [
+          "read",
+        ],
         "plan": [
           "manage",
         ],
@@ -70,6 +73,9 @@ describe("access-control contract with the backend", () => {
           "update",
           "delete",
           "publish",
+        ],
+        "payment": [
+          "read",
         ],
         "plan": [
           "manage",
