@@ -2,7 +2,7 @@
 
 Entry point for anyone (person or agent) picking up admin work. The decisions are in
 [plans/admin-dashboard-v1.md](plans/admin-dashboard-v1.md) and the ADRs it names. Terms follow the backend
-`GLOSSARY.md`. Last updated 2026-12-20 (Payments page).
+`GLOSSARY.md`. Last updated 2026-12-20 (Coupons pages).
 
 **Scope.** This dashboard does Account management and Insights. Milestone 1 is code complete on `dev`. Milestone 2
 ("Catalog and content") was dropped.
@@ -76,13 +76,56 @@ Moyasar's dashboard, so each row shows Moyasar's payment id with a copy button.
 - **Refund.** "None", or "{amount} refunded" (or "{amount} refunded (part)" when less than was charged), when, and what it did
   to the Plan: "Plan taken back" (a full refund that put the student back on Free, or an Upgrade back on its one-Course Plan),
   "Plan left unchanged" (a full refund that took nothing back, or a part refund, which never changes a Plan).
-- **Left out on purpose: the Coupon code and the discount.** The backend rows have none yet (bcn-backend-main #116 adds them). The
-  reply schema (`src/lib/payments/types.ts`) drops unknown fields, so nothing breaks when they arrive; **the Coupons page ticket
-  adds the two columns** next to Price and Charged.
+- **Coupon and Discount columns** (added with the Coupons pages): after Price, the Coupon code the Payment used ("None" without
+  one) and what it took off ("{amount} off"). The code links to the Coupon's page only for an Admin with `pricing: manage`
+  (`linkCoupons`, decided by the page from the viewer's Role) and not on the Coupon's own page. The reply schema now
+  requires `coupon` and `discountHalalas`, which the backend always sends. Charged is still what Moyasar took.
 - Not checked: a run against the real backend or a look in a browser (no local backend). Tested: the URL state and request
   building (`tests/payments-query-state.test.ts`), the reply mapping (`payments-types.test.ts`), the row's wording rules
   (`payments-present.test.ts`) and the navigation rule (`nav.test.ts`); the repo has no DOM test setup, so the table is not
   rendered in a test.
+
+## Coupons pages (`/coupons`)
+
+Built against the backend's staff Coupon routes (bcn-backend-main #116; workspace ADR 0022 and the spec on workspace #62; admin
+#57). Staff create a Coupon for an influencer or a student group, copy its link to share on WhatsApp, watch its uses and the money
+it brought, and stop it the moment it leaks. The email list and sending a code by email are bcn-admin-client#58, not built.
+
+- **Permission.** `pricing: ["manage"]`, the Plans page's. `src/lib/auth/access-control.ts` was already identical to the backend's
+  (checked with `diff`), so it did not change. `navKeysFor` lists Coupons after Plans only with it; all three routes answer
+  `notFound()` without it, and the backend re-checks every call.
+- **Routes.** `/coupons` (list, 25 a page in `?page=`, newest first, code, discount, Plans, state, uses, collected, dates and a copy
+  button per link), `/coupons/new` (the form) and `/coupons/[id]` (the Coupon page). Server reads are in `src/lib/coupons/fetch.ts`
+  (`GET /api/v1/admin/coupons`, `GET /api/v1/admin/coupons/:id?limit&offset`); the Plans for the picker come from the Plans page's
+  `fetchAdminPlans`, paid ones only. An id that names no Coupon (404, or 400 for a non-UUID) is `notFound()`.
+- **The Coupon page**, top to bottom: Results (uses "x of max", money collected after discount, state, the backend's `link` with a
+  copy button, created and stopped times, Stop or Restart), the edit form, `CouponEmailsSection` (**the slot for #58**: a file that
+  returns `null`, rendered by the page, like the Account page's sections), and the Coupon's Payments in the Payments page's table
+  with its own pager (`?page=`, every status, no filters). Uses count only paid Payments not refunded in full, so the table can
+  hold more rows than the Coupon has uses; the card says so.
+- **The form** (`coupon-form.tsx`, client, one component for create and edit). Rules are pure and tested in
+  `src/lib/coupons/coupon-form.ts`. **The code field lowercases what is typed and drops anything but English letters and digits**
+  (`normalizeCodeInput`, `code.ts`), 3 to 32, and is sent as it stands; it is read-only after creation. A discount is a
+  percentage (whole, 1 to 100) or a fixed amount typed in SAR (`parseSar`, 0.01 to 10,000, sent as halalas), never both. Plans are
+  checkboxes over the paid Plans. Dates are `datetime-local` inputs read as **Riyadh time** (`fromRiyadhInput` and
+  `toRiyadhInput` in `datetime.ts`) and sent as ISO instants; empty means none. Total uses is a whole number 1 to 1,000,000 or
+  empty, and the note is up to 500 characters. The edit sends only the fields that changed (`couponPatch`), so a date saved with
+  seconds is left alone unless touched; `null` clears a date, the limit or the note.
+- **A Coupon with a use** has its code, discount and Plans read-only (and never sent); its dates, total uses and note still change.
+  A use that lands while the form is open makes the backend answer `COUPON_IN_USE`, shown on the discount field (or the Plans
+  field when only Plans changed).
+- **Stop and Restart** (`coupon-stop-control.tsx`): `PATCH { stopped: true | false }` behind a `ConfirmDialog`. Stopping tells the
+  Admin a Payment already started keeps its discount. A stopped Coupon can be restarted (the backend allows it).
+- **Refusals** (`coupon-actions.ts` maps each code to a key under `Errors`, never the backend's text): `COUPON_CODE_TAKEN` on the
+  code field, `COUPON_DATES_INVALID` on the end field, `COUPON_IN_USE`, `PLAN_NOT_FOUND` and `PLAN_NOT_PAID` on the field they
+  concern (`PLAN_NOT_PAID` has a Coupon's own text, `COUPON_PLAN_NOT_PAID`); `INVALID_REQUEST`, `COUPON_NOT_FOUND`, permission,
+  rate limit and network show as an alert on the form (the stop dialog shows its own). Checked before sending: the code,
+  percentage, amount, Plans, dates, limit and note, with keys such as `COUPON_CODE_INVALID` and `COUPON_PERCENT_INVALID`.
+- The Audit log labels `coupon.create` and `coupon.update`, the Coupon target type and the fields they record.
+- Not checked: a run against the real backend or a look in a browser (no local backend). Tested: the form's rules, the code field,
+  the calls with a mocked `fetch` and each refusal's field, the reply schemas and paging, the Riyadh date inputs and the
+  navigation rule (`tests/coupons-*.test.ts`, `datetime.test.ts`, `nav.test.ts`, `payments-types.test.ts`); the repo has no DOM
+  test setup, so the form and the pages are not rendered in a test.
 
 ## Archived Institutions and Courses
 

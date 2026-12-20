@@ -81,7 +81,11 @@ async function Payments({ searchParams }: { searchParams: Promise<RawSearchParam
         </div>
       ) : (
         <>
-          <PaymentsTable payments={result.data.payments} showStudent />
+          <PaymentsTable
+            payments={result.data.payments}
+            showStudent
+            linkCoupons={roleHasPermission(session?.user.role, { pricing: ["manage"] })}
+          />
           <PaymentsPagination
             page={state.page}
             pages={pageCount(result.data.total)}

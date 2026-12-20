@@ -6,7 +6,9 @@ import {
   formatDateTime12h,
   formatDateTimeSeconds,
   formatShortCalendarDay,
+  fromRiyadhInput,
   readInstant,
+  toRiyadhInput,
   toRiyadhIso,
 } from "@/lib/datetime";
 import { timeValues } from "@/components/accounts/detail/date-time";
@@ -45,5 +47,28 @@ describe("calendar days", () => {
 
   it("shows an unreadable day as it came", () => {
     expect(formatCalendarDay("soon")).toBe("soon");
+  });
+});
+
+describe("Riyadh time in a datetime-local input", () => {
+  it("shows an instant as the Riyadh wall clock, minutes only", () => {
+    expect(toRiyadhInput(lateEvening)).toBe("2026-12-17T00:30");
+    expect(toRiyadhInput(new Date("2026-12-31T21:00:00.000Z"))).toBe("2027-01-01T00:00");
+  });
+
+  it("reads what was typed as Riyadh time, whatever the process's zone", () => {
+    expect(fromRiyadhInput("2026-12-17T00:30")).toBe("2026-12-16T21:30:00.000Z");
+    expect(fromRiyadhInput("2027-01-01T00:00")).toBe("2026-12-31T21:00:00.000Z");
+  });
+
+  it("round-trips", () => {
+    expect(fromRiyadhInput(toRiyadhInput(new Date("2026-12-25T13:45:00.000Z")))).toBe("2026-12-25T13:45:00.000Z");
+  });
+
+  it("reads nothing from text that is not a date and time", () => {
+    expect(fromRiyadhInput("")).toBeNull();
+    expect(fromRiyadhInput("2026-12-17")).toBeNull();
+    expect(fromRiyadhInput("2026-13-40T99:99")).toBeNull();
+    expect(fromRiyadhInput("soon")).toBeNull();
   });
 });

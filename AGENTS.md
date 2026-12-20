@@ -159,6 +159,16 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
   end is a confirmation dialog built from the 409's `shortenedStudents` (`BackendFailure.fields` carries the error body's extra
   keys). What a Plan opens and its caps are read-only: they are not editable on the backend. See `docs/STATE.md`, "Plans page".
 
+## Coupons pages
+
+- `/coupons`, `/coupons/new` and `/coupons/[id]` manage Coupons over the backend's `/api/v1/admin/coupons` routes, behind
+  `pricing: ["manage"]` like Plans (sidebar entry and `notFound()` on each route). One `CouponForm` creates and edits; its pure
+  rules are `src/lib/coupons/coupon-form.ts`. The code field lowercases and keeps only English letters and digits
+  (`normalizeCodeInput`) and is read-only after creation; money is typed in SAR and sent as halalas; dates are Riyadh time in
+  `datetime-local` inputs (`fromRiyadhInput`, `toRiyadhInput`). Once a Coupon has a use, its discount and Plans are read-only.
+  Refusals land on their field through `coupon-actions.ts`. `CouponEmailsSection` is the empty slot for the email list
+  (bcn-admin-client#58). The Payments table has Coupon and Discount columns. See `docs/STATE.md`, "Coupons pages".
+
 ## Cross-repo contract
 
 `src/lib/auth/access-control.ts` is a **verbatim copy** of the backend's `src/lib/access-control.ts`

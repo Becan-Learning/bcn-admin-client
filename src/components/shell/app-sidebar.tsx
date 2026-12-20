@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { BadgePercentIcon, ChartColumnIcon, CreditCardIcon, ScrollTextIcon, ShieldCheckIcon, UserRoundIcon, UsersIcon } from "lucide-react";
+import { BadgePercentIcon, ChartColumnIcon, CreditCardIcon, ScrollTextIcon, ShieldCheckIcon, TicketPercentIcon, UserRoundIcon, UsersIcon } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -23,6 +23,7 @@ const NAV_ITEMS = [
   { key: "accounts", href: "/accounts", icon: UsersIcon },
   { key: "payments", href: "/payments", icon: CreditCardIcon },
   { key: "plans", href: "/plans", icon: BadgePercentIcon },
+  { key: "coupons", href: "/coupons", icon: TicketPercentIcon },
   { key: "auditLog", href: "/audit-log", icon: ScrollTextIcon },
   { key: "myAccount", href: "/my-account", icon: UserRoundIcon },
 ] as const satisfies readonly { key: NavKey; href: string; icon: unknown }[];

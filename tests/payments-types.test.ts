@@ -13,6 +13,8 @@ const purchase = {
   course: { id: "calc1", code: "MATH101", name: name("Calculus") },
   upgradedFrom: null,
   priceHalalas: 4900,
+  coupon: null,
+  discountHalalas: 0,
   amountHalalas: 4900,
   currency: "SAR",
   refundedHalalas: 0,
@@ -64,9 +66,27 @@ describe("the Payments reply", () => {
     expect(adminPaymentsResponseSchema.safeParse(reply([refunded])).success).toBe(true);
   });
 
-  it("drops fields it does not know, such as the Coupon the next slice adds", () => {
-    const [row] = adminPaymentsResponseSchema.parse(reply([{ ...purchase, couponCode: "eid", discountHalalas: 500 }])).payments;
-    expect(row).not.toHaveProperty("couponCode");
+  it("reads the Coupon a Payment used and what it took off", () => {
+    const withCoupon = {
+      ...purchase,
+      coupon: { id: "c1", code: "eid25" },
+      discountHalalas: 1225,
+      amountHalalas: 3675,
+    };
+    const [row] = adminPaymentsResponseSchema.parse(reply([withCoupon])).payments;
+    expect(row.coupon).toEqual({ id: "c1", code: "eid25" });
+    expect(row.discountHalalas).toBe(1225);
+  });
+
+  it("drops fields it does not know", () => {
+    const [row] = adminPaymentsResponseSchema.parse(reply([{ ...purchase, surprise: true }])).payments;
+    expect(row).not.toHaveProperty("surprise");
+  });
+
+  it("refuses a row with no Coupon field, which the backend always sends", () => {
+    const without: Record<string, unknown> = { ...purchase };
+    delete without.coupon;
+    expect(adminPaymentsResponseSchema.safeParse(reply([without])).success).toBe(false);
   });
 
   it("refuses a status, a reason or an effect it does not know", () => {

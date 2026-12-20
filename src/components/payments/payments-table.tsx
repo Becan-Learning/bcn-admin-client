@@ -4,12 +4,23 @@ import { CourseName } from "@/components/accounts/detail/course-name";
 import { DateTimeWithZone } from "@/components/accounts/detail/date-time";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { couponHref } from "@/lib/coupons/query-state";
 import { methodKey, money, refundSummary, STATUS_TONE, upgradeSource } from "@/lib/payments/present";
 import type { AdminPayment } from "@/lib/payments/types";
 import { CopyButton } from "./copy-button";
 
 // Read-only. `showStudent` is off on an Account's own list, where every row is that Account's.
-export function PaymentsTable({ payments, showStudent }: { payments: AdminPayment[]; showStudent: boolean }) {
+// `linkCoupons` makes a Coupon's code a link to its page: on only for an Admin who may open it, and off
+// on the Coupon's own page.
+export function PaymentsTable({
+  payments,
+  showStudent,
+  linkCoupons = false,
+}: {
+  payments: AdminPayment[];
+  showStudent: boolean;
+  linkCoupons?: boolean;
+}) {
   const t = useTranslations("Payments");
   return (
     <div className="rounded-md border">
@@ -20,6 +31,8 @@ export function PaymentsTable({ payments, showStudent }: { payments: AdminPaymen
             {showStudent ? <TableHead>{t("columns.student")}</TableHead> : null}
             <TableHead>{t("columns.purchase")}</TableHead>
             <TableHead>{t("columns.price")}</TableHead>
+            <TableHead>{t("columns.coupon")}</TableHead>
+            <TableHead>{t("columns.discount")}</TableHead>
             <TableHead>{t("columns.charged")}</TableHead>
             <TableHead>{t("columns.refund")}</TableHead>
             <TableHead>{t("columns.status")}</TableHead>
@@ -28,7 +41,7 @@ export function PaymentsTable({ payments, showStudent }: { payments: AdminPaymen
         </TableHeader>
         <TableBody>
           {payments.map((payment) => (
-            <PaymentRow key={payment.id} payment={payment} showStudent={showStudent} />
+            <PaymentRow key={payment.id} payment={payment} showStudent={showStudent} linkCoupons={linkCoupons} />
           ))}
         </TableBody>
       </Table>
@@ -36,7 +49,15 @@ export function PaymentsTable({ payments, showStudent }: { payments: AdminPaymen
   );
 }
 
-function PaymentRow({ payment, showStudent }: { payment: AdminPayment; showStudent: boolean }) {
+function PaymentRow({
+  payment,
+  showStudent,
+  linkCoupons,
+}: {
+  payment: AdminPayment;
+  showStudent: boolean;
+  linkCoupons: boolean;
+}) {
   const t = useTranslations("Payments");
   const from = upgradeSource(payment);
   const refund = refundSummary(payment);
@@ -94,6 +115,31 @@ function PaymentRow({ payment, showStudent }: { payment: AdminPayment; showStude
 
       <TableCell className="whitespace-nowrap align-top tabular-nums">
         {money(payment.priceHalalas, payment.currency)}
+      </TableCell>
+
+      <TableCell className="align-top">
+        {payment.coupon ? (
+          linkCoupons ? (
+            <Link
+              href={couponHref(payment.coupon.id)}
+              className="font-mono text-sm underline-offset-4 hover:underline"
+            >
+              {payment.coupon.code}
+            </Link>
+          ) : (
+            <span className="font-mono text-sm">{payment.coupon.code}</span>
+          )
+        ) : (
+          <span className="text-muted-foreground">{t("noCoupon")}</span>
+        )}
+      </TableCell>
+
+      <TableCell className="whitespace-nowrap align-top tabular-nums">
+        {payment.discountHalalas > 0 ? (
+          t("discountOff", { amount: money(payment.discountHalalas, payment.currency) })
+        ) : (
+          <span className="text-muted-foreground">{t("noDiscount")}</span>
+        )}
       </TableCell>
 
       <TableCell className="whitespace-nowrap align-top tabular-nums">

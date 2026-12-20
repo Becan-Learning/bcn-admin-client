@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { navKeysFor } from "@/lib/nav";
 
 describe("the sidebar", () => {
-  it("lists Payments and Plans, between Accounts and the Audit log, for an Admin", () => {
-    expect(navKeysFor("admin")).toEqual(["insights", "accounts", "payments", "plans", "auditLog", "myAccount"]);
+  it("lists Payments, Plans and Coupons, between Accounts and the Audit log, for an Admin", () => {
+    expect(navKeysFor("admin")).toEqual(["insights", "accounts", "payments", "plans", "coupons", "auditLog", "myAccount"]);
   });
 
   it("hides Payments from a Role without the payment permission", () => {
@@ -21,7 +21,15 @@ describe("the sidebar", () => {
     expect(navKeysFor("somebody-else")).not.toContain("plans");
   });
 
+  it("hides Coupons from a Role without the pricing permission", () => {
+    expect(navKeysFor("user")).not.toContain("coupons");
+    expect(navKeysFor(null)).not.toContain("coupons");
+    expect(navKeysFor(undefined)).not.toContain("coupons");
+    expect(navKeysFor("somebody-else")).not.toContain("coupons");
+  });
+
   it("reads a list of Roles", () => {
     expect(navKeysFor("user, admin")).toContain("plans");
+    expect(navKeysFor("user, admin")).toContain("coupons");
   });
 });

@@ -80,3 +80,16 @@ export function riyadhDayStart(value: string): string {
 export function riyadhDayEnd(value: string): string {
   return new Date(`${value}T23:59:59.999${OFFSET}`).toISOString();
 }
+
+// A Riyadh wall-clock time for a `datetime-local` input: "2026-12-17T00:30". The seconds are dropped.
+export function toRiyadhInput(instant: Date): string {
+  return toRiyadhIso(instant).slice(0, 16);
+}
+
+// The instant a `datetime-local` value ("2026-12-17T00:30") names when read as Riyadh time, as an ISO
+// string in UTC; null when the text is not such a value.
+export function fromRiyadhInput(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const instant = new Date(`${value}:00.000${OFFSET}`);
+  return Number.isNaN(instant.getTime()) ? null : instant.toISOString();
+}

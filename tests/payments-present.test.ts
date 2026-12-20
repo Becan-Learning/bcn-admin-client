@@ -14,6 +14,8 @@ const base: AdminPayment = {
   course: null,
   upgradedFrom: null,
   priceHalalas: 9900,
+  coupon: null,
+  discountHalalas: 0,
   amountHalalas: 9900,
   currency: "SAR",
   refundedHalalas: 0,
