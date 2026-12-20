@@ -2,7 +2,7 @@
 
 Entry point for anyone (person or agent) picking up admin work. The decisions are in
 [plans/admin-dashboard-v1.md](plans/admin-dashboard-v1.md) and the ADRs it names. Terms follow the backend
-`GLOSSARY.md`. Last updated 2026-12-20 (Plans page).
+`GLOSSARY.md`. Last updated 2026-12-20 (Payments page).
 
 **Scope.** This dashboard does Account management and Insights. Milestone 1 is code complete on `dev`. Milestone 2
 ("Catalog and content") was dropped.
@@ -45,6 +45,44 @@ Staff, not the seed, own what each Plan sells for, so this page is the only way 
 - Not checked: a run against the real backend or a look in a browser (no local backend). Tested: the pure rules and the calls
   with a mocked `fetch` (`tests/plans-money.test.ts`, `plans-form.test.ts`, `plans-actions.test.ts`, `nav.test.ts`), like the
   Account page's tests; the repo has no DOM test setup, so the card itself is not rendered in a test.
+
+## Payments page (`/payments`) and the Account's Payments
+
+Read-only, over the backend's admin Payments routes (bcn-backend-main #114; workspace ADR 0022 and the spec on workspace #62;
+admin #56). Staff read it to answer a student's question about money and to find the Payments that **need review**
+(`needs_review`: Moyasar took the money and nothing was opened, such as a student who paid twice). Staff refund those in
+Moyasar's dashboard, so each row shows Moyasar's payment id with a copy button.
+
+- **Permission.** `payment: ["read"]` is new in `src/lib/auth/access-control.ts` (verbatim copy of the backend's, also on the
+  `admin` role; the contract test's snapshots have it). `navKeysFor(role)` (`src/lib/nav.ts`) lists Payments, between Accounts and
+  Plans, only with it; the route answers `notFound()` to an Admin without it, and the Account page's section renders nothing. All
+  three only decide what to render: the backend re-checks every call.
+- **Page.** `/payments` (`src/app/(dashboard)/payments/page.tsx`) is a server component: inside `<Suspense>` it reads the search
+  params and fetches `GET /api/v1/admin/payments` (`src/lib/payments/fetch.ts`), 25 a page, newest first. The URL is the only
+  state (`src/lib/payments/query-state.ts`, pure and tested): `?status=` (one of the five), `?review=yes|no` (the backend's
+  `needsReview`: `yes` is only `needs_review`, `no` everything else) and `?page=`. The filters are two selects that navigate
+  (`payments-filters.tsx`, client); paging is plain links (`payments-pagination.tsx`).
+- **Account section.** `PaymentsSection` (`src/components/accounts/detail/payments-section.tsx`) on `/accounts/[id]`, after the Plan
+  card, reads `GET /api/v1/admin/accounts/:accountId/payments`, ten a page, the page in `?paymentsPage=` (it keeps the Sessions
+  section's `sessionsPage`, and the reverse). No filters, and no Student column. A failure shows in its own alert.
+- **Columns** (`payments-table.tsx`, shared by both): Date (created, and the paid time under it, Riyadh time); Student (a link to
+  the Account, the email under it; "Removed Account" once the Account is gone); Plan and Course (the Plan's English name, an
+  Upgrade or Purchase badge, the Course, and for an Upgrade "Upgraded from {Plan} ({Course code})"); Price (before any discount);
+  Charged (what Moyasar took, and the method: Card, Apple Pay or STC Pay); Refund; Status; Moyasar payment id with Copy. Amounts are
+  SAR from halalas through the Plans page's `formatSar`, never floating-point arithmetic on the amount.
+- **Status.** A badge: Pending, Paid, Failed, Needs review, Refunded; Failed and Needs review are red. Under it: the **review
+  reason** in words, always when the row has one (it stays on a refunded Payment that once needed review), each ending with what
+  staff do ("Nothing was opened: refund it in Moyasar"); and a Failed row's reason from Moyasar as it came.
+- **Refund.** "None", or "{amount} refunded" (or "{amount} refunded (part)" when less than was charged), when, and what it did
+  to the Plan: "Plan taken back" (a full refund that put the student back on Free, or an Upgrade back on its one-Course Plan),
+  "Plan left unchanged" (a full refund that took nothing back, or a part refund, which never changes a Plan).
+- **Left out on purpose: the Coupon code and the discount.** The backend rows have none yet (bcn-backend-main #116 adds them). The
+  reply schema (`src/lib/payments/types.ts`) drops unknown fields, so nothing breaks when they arrive; **the Coupons page ticket
+  adds the two columns** next to Price and Charged.
+- Not checked: a run against the real backend or a look in a browser (no local backend). Tested: the URL state and request
+  building (`tests/payments-query-state.test.ts`), the reply mapping (`payments-types.test.ts`), the row's wording rules
+  (`payments-present.test.ts`) and the navigation rule (`nav.test.ts`); the repo has no DOM test setup, so the table is not
+  rendered in a test.
 
 ## Archived Institutions and Courses
 

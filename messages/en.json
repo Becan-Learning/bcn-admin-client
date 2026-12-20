@@ -30,6 +30,7 @@
     "label": "Navigation",
     "insights": "Insights",
     "accounts": "Accounts",
+    "payments": "Payments",
     "plans": "Plans",
     "auditLog": "Audit log",
     "myAccount": "My account",
@@ -51,6 +52,10 @@
     "accounts": {
       "title": "Accounts",
       "description": "Find any Account by name, email or phone, then open it."
+    },
+    "payments": {
+      "title": "Payments",
+      "description": "Every payment students made, newest first. Refund the ones that need review in Moyasar's dashboard."
     },
     "plans": {
       "title": "Plans",
@@ -228,6 +233,79 @@
       "title": "Move the Term end earlier?",
       "description": "Moving the Term end from {currentEnd} to {newEnd} ends the Plan early for {count, plural, one {# student} other {# students}} who hold it now. Their paid Plan ends on the new date instead, and they return to Free.",
       "confirm": "Shorten their Plan"
+    }
+  },
+  "Payments": {
+    "loadFailed": "Could not load the Payments",
+    "emptyTitle": "No Payments yet",
+    "emptyDescription": "A Payment appears here as soon as a student starts paying.",
+    "noMatchesTitle": "No Payments match",
+    "noMatchesDescription": "Try another status, or clear the filters.",
+    "pastEndTitle": "This page is past the last Payment",
+    "pastEndDescription": "There are fewer Payments than this page number needs.",
+    "columns": {
+      "date": "Date",
+      "student": "Student",
+      "purchase": "Plan and Course",
+      "price": "Price",
+      "charged": "Charged",
+      "refund": "Refund",
+      "status": "Status",
+      "moyasarId": "Moyasar payment id"
+    },
+    "paidAt": "Paid",
+    "removedAccount": "Removed Account",
+    "kinds": {
+      "purchase": "Purchase",
+      "upgrade": "Upgrade"
+    },
+    "upgradedFrom": "Upgraded from {plan}",
+    "upgradedFromCourse": "Upgraded from {plan} ({course})",
+    "methods": {
+      "creditcard": "Card",
+      "applepay": "Apple Pay",
+      "stcpay": "STC Pay"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "paid": "Paid",
+      "failed": "Failed",
+      "needs_review": "Needs review",
+      "refunded": "Refunded"
+    },
+    "reviewReasons": {
+      "already_covered": "Paid, but the student already had this Plan (for example paid twice). Nothing was opened: refund it in Moyasar.",
+      "plan_not_available": "Paid, but the Plan was no longer on sale. Nothing was opened: refund it in Moyasar.",
+      "account_removed": "Paid, but the Account was removed. Nothing was opened: refund it in Moyasar.",
+      "plan_changed": "Paid for an Upgrade, but the student no longer held the one-Course Plan. Nothing was opened: refund it in Moyasar."
+    },
+    "failureReason": "Reason:",
+    "noRefund": "None",
+    "refundedFully": "{amount} refunded",
+    "refundedPartly": "{amount} refunded (part)",
+    "refundEffects": {
+      "plan_taken_back": "Plan taken back",
+      "plan_unchanged": "Plan left unchanged",
+      "partial": "Plan left unchanged"
+    },
+    "copyMoyasarId": "Copy Moyasar payment id",
+    "noMoyasarId": "None yet",
+    "filters": {
+      "statusLabel": "Status",
+      "allStatuses": "All statuses",
+      "reviewLabel": "Needs review",
+      "allReview": "Any review state",
+      "needsReview": "Needs review: refund these",
+      "notNeedsReview": "Everything else",
+      "clear": "Clear filters"
+    },
+    "pagination": {
+      "label": "Payments pages",
+      "summary": "Showing {from} to {to} of {total}",
+      "page": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next",
+      "first": "Go to the first page"
     }
   },
   "AuditLog": {
@@ -603,6 +681,15 @@
       "pagination": "Sessions pages",
       "previous": "Previous",
       "next": "Next"
+    },
+    "payments": {
+      "title": "Payments",
+      "description": "Every payment this Account made, newest first.",
+      "loading": "Loading Payments",
+      "loadFailed": "Could not load Payments",
+      "emptyTitle": "No Payments",
+      "emptyDescription": "This Account has not paid for anything.",
+      "pastEnd": "This page is past the last Payment."
     },
     "profile": {
       "title": "Profile",
