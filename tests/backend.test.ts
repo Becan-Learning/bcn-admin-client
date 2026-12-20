@@ -118,6 +118,17 @@ describe("readBackend", () => {
     );
   });
 
+  it("keeps the other fields of a refusal, never its message or code", async () => {
+    json(409, { error: { code: "TERM_END_SHORTENS_PLANS", message: "text", shortenedStudents: 12 } });
+    expect(await read()).toEqual({
+      ok: false,
+      kind: "http",
+      status: 409,
+      code: "TERM_END_SHORTENS_PLANS",
+      fields: { shortenedStudents: 12 },
+    });
+  });
+
   it("does not trust a body that does not match the schema", async () => {
     json(200, { name: 1 });
     expect(await read()).toEqual({ ok: false, kind: "invalid", status: 200 });

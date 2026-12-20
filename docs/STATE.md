@@ -2,12 +2,49 @@
 
 Entry point for anyone (person or agent) picking up admin work. The decisions are in
 [plans/admin-dashboard-v1.md](plans/admin-dashboard-v1.md) and the ADRs it names. Terms follow the backend
-`GLOSSARY.md`. Last updated 2026-12-15 (archived tag).
+`GLOSSARY.md`. Last updated 2026-12-20 (Plans page).
 
 **Scope.** This dashboard does Account management and Insights. Milestone 1 is code complete on `dev`. Milestone 2
 ("Catalog and content") was dropped.
 
 **Next step.** Merge the backend Insights endpoint, then the deploy of Milestone 1 (#8, below).
+
+## Plans page (`/plans`)
+
+Built against the backend's Plan pricing routes (bcn-backend-main #115; workspace ADR 0023, spec on workspace #62; admin #55).
+Staff, not the seed, own what each Plan sells for, so this page is the only way to change a Price or end a sale without a deploy.
+
+- **Permission.** `pricing: ["manage"]` is new in `src/lib/auth/access-control.ts` (verbatim copy of the backend's, also on the
+  `admin` role; the contract test's snapshots have it). It is a different permission from `plan: ["manage"]`, which is for one
+  Account's Plan. The sidebar entry comes from `navKeysFor(role)` (`src/lib/nav.ts`, pure and tested), and the route
+  (`src/app/(dashboard)/plans/page.tsx`) answers `notFound()` to an Admin without it. Both only decide what to render: the
+  backend re-checks every call.
+- **Read.** The page fetches `GET /api/v1/admin/plans` (`src/lib/plans/fetch.ts`) inside `<Suspense>`, all three Plans, listed or
+  not, and draws one `PlanEditCard` each (`src/components/plans/plan-edit-card.tsx`, client).
+- **Edit.** Price and struck-through price are typed in SAR (VAT included) and converted to whole halalas on the digits, never
+  through floating point (`src/lib/plans/money.ts`: `parseSar`, at most two decimals, 1 SAR to 10,000 SAR). Also: on sale
+  (switch), Term end (native date input, a Riyadh day; cleared means the Plan does not end), the Arabic and English badge (both
+  or neither, up to 40 characters each), featured, and an optional note for the Audit log. What a Plan opens and its Live answer
+  caps are shown read-only. Free takes only a badge and featured, so its card hides the rest.
+- **The patch** (`planPatch`, `src/lib/plans/plan-form.ts`, pure and tested) holds only the fields that changed, so an edit never
+  overwrites a field another Admin just set; nothing changed means Save stays off. A successful `PATCH` answers with the Plan,
+  and the form redraws from that reply, then `router.refresh()` brings the server data in.
+- **Refusals.** Checked before sending: an amount that is not SAR with two decimals, a Price under 1 SAR or over 10,000 SAR, a
+  struck-through price not above the Price, a badge in one language only or over 40 characters, a note over 500. From the backend
+  (`plan-actions.ts` maps each code to a key under `Errors`, never its text): `PRICE_TOO_LOW`, `COMPARE_PRICE_NOT_ABOVE_PRICE` and
+  `TERM_END_IN_THE_PAST` show on the Price, struck-through price and Term end fields; `TERM_END_SHORTENS_PLANS` opens a
+  confirmation that says how many students the earlier date shortens (`shortenedStudents`) and, on confirm, sends the same edit
+  with `confirmShorterTermEnd: true`; every other code (`PLAN_NOT_PAID`, `PLAN_NOT_FOUND`, `INVALID_REQUEST`, permission, rate
+  limit, network) shows as an alert on the form. To read `shortenedStudents`, a failed backend call now carries `fields`: the
+  error body's other keys besides `message` and `code` (`src/lib/backend/request.ts`).
+- **A new Price reaches students after the public Plan list's 300 s cache**, and applies to the next Payment only (ADR 0023).
+  The card says so in its page description.
+- The Audit log labels `plan.update` and its fields (`priceHalalas`, `comparePriceHalalas`, `isListed`, `badge`, `featured`,
+  `shortenedStudents`), and the Plan target type.
+- Added shadcn `switch`.
+- Not checked: a run against the real backend or a look in a browser (no local backend). Tested: the pure rules and the calls
+  with a mocked `fetch` (`tests/plans-money.test.ts`, `plans-form.test.ts`, `plans-actions.test.ts`, `nav.test.ts`), like the
+  Account page's tests; the repo has no DOM test setup, so the card itself is not rendered in a test.
 
 ## Archived Institutions and Courses
 

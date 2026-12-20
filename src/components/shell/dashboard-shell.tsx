@@ -5,6 +5,7 @@ import { UserMenu } from "@/components/shell/user-menu";
 import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import type { AdminSession } from "@/lib/auth/session";
+import { navKeysFor } from "@/lib/nav";
 
 export async function DashboardShell({
   session,
@@ -16,7 +17,7 @@ export async function DashboardShell({
   const t = await getTranslations("Nav");
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AppSidebar visible={navKeysFor(session.user.role)} />
       <SidebarInset>
         <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ms-1" aria-label={t("toggleSidebar")} />

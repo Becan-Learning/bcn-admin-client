@@ -13,7 +13,7 @@ export async function readFromBrowser<T>(
 
 export function changeFromBrowser(
   path: string,
-  method: "POST" | "PUT" | "DELETE",
+  method: "POST" | "PUT" | "PATCH" | "DELETE",
   body?: object,
 ): Promise<BackendReply> {
   const json = body

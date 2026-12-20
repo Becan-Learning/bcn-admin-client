@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChartColumnIcon, ScrollTextIcon, ShieldCheckIcon, UserRoundIcon, UsersIcon } from "lucide-react";
+import { BadgePercentIcon, ChartColumnIcon, ScrollTextIcon, ShieldCheckIcon, UserRoundIcon, UsersIcon } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -16,15 +16,21 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import type { NavKey } from "@/lib/nav";
 
 const NAV_ITEMS = [
   { key: "insights", href: "/", icon: ChartColumnIcon },
   { key: "accounts", href: "/accounts", icon: UsersIcon },
+  { key: "plans", href: "/plans", icon: BadgePercentIcon },
   { key: "auditLog", href: "/audit-log", icon: ScrollTextIcon },
   { key: "myAccount", href: "/my-account", icon: UserRoundIcon },
-] as const;
+] as const satisfies readonly { key: NavKey; href: string; icon: unknown }[];
 
-export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
+// `visible` is the entries this Admin may open (`navKeysFor`); the rest are not rendered at all.
+export function AppSidebar({
+  visible,
+  ...props
+}: { visible: readonly NavKey[] } & React.ComponentProps<typeof Sidebar>) {
   const t = useTranslations("Nav");
   const meta = useTranslations("Metadata");
   const pathname = usePathname();
@@ -50,7 +56,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
           <SidebarGroupLabel>{t("label")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {NAV_ITEMS.map(({ key, href, icon: Icon }) => (
+              {NAV_ITEMS.filter(({ key }) => visible.includes(key)).map(({ key, href, icon: Icon }) => (
                 <SidebarMenuItem key={key}>
                   <SidebarMenuButton
                     asChild
