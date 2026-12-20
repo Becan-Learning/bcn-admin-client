@@ -19,6 +19,8 @@ export const AUDIT_ACTIONS = [
   "plan.update",
   "coupon.create",
   "coupon.update",
+  "coupon.set-emails",
+  "coupon.send",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

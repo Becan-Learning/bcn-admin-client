@@ -14,6 +14,12 @@ const nextConfig: NextConfig = {
   // error: wrap the read in <Suspense> instead.
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // The rewrites below proxy the browser's calls, and Next gives up on a proxied call after 30 s by
+    // default. Emailing a Coupon's list (up to 200 addresses, one at a time) takes longer, so the proxy
+    // waits as long as the browser does (`TIMEOUT_MS.send`, with a margin).
+    proxyTimeout: 200_000,
+  },
   turbopack: {
     rules: {
       "*.css": {

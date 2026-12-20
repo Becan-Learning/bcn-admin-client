@@ -7,6 +7,7 @@ const coupon = {
   percentOff: 25,
   amountOffHalalas: null,
   planIds: ["all-courses"],
+  emails: [],
   startsAt: null,
   endsAt: null,
   maxUses: null,

@@ -166,8 +166,10 @@ Vitest. Read the guide in `node_modules/next/dist/docs/` before Next-specific co
   rules are `src/lib/coupons/coupon-form.ts`. The code field lowercases and keeps only English letters and digits
   (`normalizeCodeInput`) and is read-only after creation; money is typed in SAR and sent as halalas; dates are Riyadh time in
   `datetime-local` inputs (`fromRiyadhInput`, `toRiyadhInput`). Once a Coupon has a use, its discount and Plans are read-only.
-  Refusals land on their field through `coupon-actions.ts`. `CouponEmailsSection` is the empty slot for the email list
-  (bcn-admin-client#58). The Payments table has Coupon and Discount columns. See `docs/STATE.md`, "Coupons pages".
+  Refusals land on their field through `coupon-actions.ts`. `CouponEmailsSection` edits the Coupon's email list (a draft
+  saved whole with `PUT .../emails`; a pasted address that is not an email is named and nothing is added; rules in
+  `src/lib/coupons/coupon-emails.ts`) and `CouponSendControl` emails the code to everyone or to those not yet sent to
+  (`POST .../send`, one long request: `TIMEOUT_MS.send` and `experimental.proxyTimeout` in `next.config.ts`). The Payments table has Coupon and Discount columns. See `docs/STATE.md`, "Coupons pages".
 
 ## Cross-repo contract
 
